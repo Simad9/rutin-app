@@ -1,0 +1,86 @@
+/* Tailwind v4 + shadcn/ui theme. Default: dark + accent green.
+   <html class="dark" data-accent="green|blue|orange"> */
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --radius: 0.75rem;
+  --background: #FAF6EF;
+  --foreground: #2B2620;
+  --card: #FFFDF8;
+  --card-foreground: #2B2620;
+  --popover: #FFFDF8;
+  --popover-foreground: #2B2620;
+  --muted: #F1EBE0;
+  --muted-foreground: #6B6256;
+  --secondary: #F1EBE0;
+  --secondary-foreground: #2B2620;
+  --accent: #F1EBE0;
+  --accent-foreground: #2B2620;
+  --border: #E4DCCD;
+  --input: #E4DCCD;
+  --success: #4E7A5D;
+  --warning: #8A6A1F;
+  --destructive: #B4463C;
+  --primary: #4E7A5D;
+  --primary-foreground: #FFFFFF;
+  --ring: var(--primary);
+}
+:root[data-accent="blue"]   { --primary: #46708F; }
+:root[data-accent="orange"] { --primary: #A85A2E; }
+
+.dark {
+  --background: #1A1815;
+  --foreground: #EDE6DA;
+  --card: #23201C;
+  --card-foreground: #EDE6DA;
+  --popover: #23201C;
+  --popover-foreground: #EDE6DA;
+  --muted: #2D2924;
+  --muted-foreground: #A39A8C;
+  --secondary: #2D2924;
+  --secondary-foreground: #EDE6DA;
+  --accent: #2D2924;
+  --accent-foreground: #EDE6DA;
+  --border: #3A352E;
+  --input: #3A352E;
+  --success: #8DB89A;
+  --warning: #E3C07A;
+  --destructive: #E58A80;
+  --primary: #8DB89A;
+  --primary-foreground: #1A1815;
+}
+.dark[data-accent="blue"]   { --primary: #8FB3D1; }
+.dark[data-accent="orange"] { --primary: #E0A07A; }
+
+@theme inline {
+  --font-sans: "Inter", system-ui, sans-serif;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-destructive: var(--destructive);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+}
