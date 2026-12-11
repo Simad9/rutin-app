@@ -15,7 +15,7 @@ Catatan setup Claude Code untuk proyek Rutin.
 ## Connector dan MCP
 | Nama | Fungsi | Status |
 |---|---|---|
-| FigCraft | Design system, file `.figcraft` dan token di `design/` | Terpasang lewat `.mcp.json` |
+| FigCraft | Design system, file `.figcraft` di `docs/design-system/figcraft/` | Terpasang lewat `.mcp.json` |
 | GitHub | Repo, PR, review | Belum terhubung |
 | Notion | Opsional, kalau PRD juga disimpan di Notion | Terhubung |
 | Supabase | Database dan auth | Ditambahkan saat mulai coding |
@@ -34,7 +34,7 @@ FigCraft adalah app desain open-source dari ArtCraft ([getartcraft.com](https://
 }
 ```
 
-- File desain disimpan sebagai `.figcraft` di folder `design/`.
+- File desain disimpan sebagai `.figcraft` di `docs/design-system/figcraft/`.
 - Untuk melihat Claude bekerja langsung di app: buka FigCraft dengan `figcraft --control 7979`, lalu ganti args menjadi `["mcp", "--attach", "7979"]`.
 - Cek koneksi: jalankan `claude mcp list` di folder proyek. Saat pertama dibuka, Claude Code meminta persetujuan untuk server di `.mcp.json`.
 
@@ -48,7 +48,7 @@ FigCraft adalah app desain open-source dari ArtCraft ([getartcraft.com](https://
 - `claude-api`: hanya jika ada fitur AI.
 
 ## Skill kustom (rencana)
-- `/tambah-fitur`: baca spesifikasi di `docs/prd/`, cek desain di `design/`, tulis kode dan test, lalu review.
+- `/tambah-fitur`: baca spesifikasi di `docs/prd/`, cek desain di `docs/design-system/`, tulis kode dan test, lalu review.
 
 ## Plugin caveman
 Membuat jawaban Claude sangat ringkas. Bagus untuk coding. Matikan dengan `stop caveman` saat diskusi.

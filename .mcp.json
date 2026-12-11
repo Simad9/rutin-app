@@ -4,7 +4,11 @@
       "type": "stdio",
       "command": "C:\\Program Files\\ArtCraft\\FigCraft\\figcraft-cli.exe",
       "args": [
-        "mcp"
+        "mcp",
+        "--automation-read-root",
+        "D:\\@SaaS\\Rutin\\docs\\design-system\\figcraft",
+        "--automation-write-root",
+        "D:\\@SaaS\\Rutin\\docs\\design-system\\figcraft"
       ],
       "env": {}
     }

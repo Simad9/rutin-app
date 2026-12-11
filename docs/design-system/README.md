@@ -46,7 +46,7 @@ Catatan: jika aksen = hijau, `success` tetap sama; status selesai juga ditandai 
 
 ## 3. Tipografi
 
-Font: **Inter** (variable). Angka streak/statistik pakai `font-variant-numeric: tabular-nums`.
+Font: **Poppins** (Regular 400, Medium 500, SemiBold 600). Angka streak/statistik pakai `font-variant-numeric: tabular-nums`.
 
 | Token | Ukuran / line-height | Berat | Pemakaian |
 |---|---|---|---|
@@ -108,6 +108,17 @@ FigCraft dari ArtCraft (getartcraft.com/apps/figcraft) adalah aplikasi desain na
 - File desain disimpan sebagai `.figcraft` di `docs/design-system/figcraft/`.
 - Token di `tokens.json` dibuat jadi **variables** dengan mode Light/Dark, plus koleksi Aksen (hijau/biru/oranye).
 - Agen AI mengakses lewat MCP: `figcraft-cli mcp --automation-read-root <folder> --automation-write-root <folder>` (aktifkan dulu di Preferences › AI agents). Konfigurasi `.mcp.json` diatur di thread setup Claude.
+
+### File: `figcraft/rutin-design-system.figcraft`
+
+- **Variables**
+  - `Color` (mode Dark default, Light): background, card, muted, border, foreground, muted-foreground, success, warning, destructive, primary, primary-foreground. `primary` dan `primary-foreground` adalah alias ke koleksi `Accent` (Dark → `*-dark`, Light → `*-light`).
+  - `Accent` (mode Green default, Blue, Orange): primary-dark, primary-light, primary-foreground-dark, primary-foreground-light. Ganti mode Accent di frame untuk mengganti aksen, mode Color untuk Dark/Light.
+  - `Spacing`: spacing/4 … spacing/64. `Radius`: radius/sm 8, md 12, lg 16, full 9999.
+- **Text styles** (Poppins): display, h1, h2, h3, body, small, caption.
+- **Halaman Foundations**: swatch warna, aksen, skala tipografi, spacing, radius — versi Dark dan Light, semua terikat ke variables.
+- **Halaman Components**: Button (Primary/Secondary/Ghost/Destructive), Input, Card, HabitCheck (Unchecked/Checked, 44 px), StreakBadge (Default/At risk), HabitCard, AccentPicker, ThemeToggle. Frame kanan berisi instance dari komponen yang sama dalam mode Light.
+- **Preview PNG**: `figcraft/preview/foundations.png`, `figcraft/preview/components.png`.
 
 ## File di folder ini
 
