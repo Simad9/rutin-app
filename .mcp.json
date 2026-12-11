@@ -11,6 +11,16 @@
         "D:\\@SaaS\\Rutin\\docs\\design-system\\figcraft"
       ],
       "env": {}
+    },
+    "figcraft-live": {
+      "type": "stdio",
+      "command": "C:\\Program Files\\ArtCraft\\FigCraft\\figcraft-cli.exe",
+      "args": [
+        "mcp",
+        "--attach",
+        "47821"
+      ],
+      "env": {}
     }
   }
 }

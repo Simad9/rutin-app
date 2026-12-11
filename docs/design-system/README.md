@@ -107,7 +107,9 @@ FigCraft dari ArtCraft (getartcraft.com/apps/figcraft) adalah aplikasi desain na
 
 - File desain disimpan sebagai `.figcraft` di `docs/design-system/figcraft/`.
 - Token di `tokens.json` dibuat jadi **variables** dengan mode Light/Dark, plus koleksi Aksen (hijau/biru/oranye).
-- Agen AI mengakses lewat MCP: `figcraft-cli mcp --automation-read-root <folder> --automation-write-root <folder>` (aktifkan dulu di Preferences › AI agents). Konfigurasi `.mcp.json` diatur di thread setup Claude.
+- Agen AI mengakses lewat MCP di `.mcp.json`:
+  - `figcraft` (headless, tanpa jendela): `figcraft-cli mcp --automation-read-root <folder> --automation-write-root <folder>`. Hasil baru terlihat setelah file disimpan lalu dibuka ulang di app.
+  - `figcraft-live` (bisa ditonton langsung): buka app dengan `figcraft.exe --control 47821 --automation-read-root <folder> --automation-write-root <folder> <file>`, lalu server `figcraft-cli mcp --attach 47821`.
 
 ### File: `figcraft/rutin-design-system.figcraft`
 
@@ -119,6 +121,16 @@ FigCraft dari ArtCraft (getartcraft.com/apps/figcraft) adalah aplikasi desain na
 - **Halaman Foundations**: swatch warna, aksen, skala tipografi, spacing, radius — versi Dark dan Light, semua terikat ke variables.
 - **Halaman Components**: Button (Primary/Secondary/Ghost/Destructive), Input, Card, HabitCheck (Unchecked/Checked, 44 px), StreakBadge (Default/At risk), HabitCard, AccentPicker, ThemeToggle. Frame kanan berisi instance dari komponen yang sama dalam mode Light.
 - **Preview PNG**: `figcraft/preview/foundations.png`, `figcraft/preview/components.png`.
+
+### Prototipe (di file yang sama)
+
+Halaman tambahan di `rutin-design-system.figcraft` untuk prototipe Modul Keuangan (mobile 390×844, dark default).
+- **Halaman Komponen App**: ikon Lucide (`Icon/*`), SideItem, SideNav, NavRail, Chip, ListRow, PosCard, NavItem, BottomNav (varian Aktif), TopBar (tombol kembali = back), DayRow, PayRow, DayCell, Field. Button punya properti teks `Label`.
+- **Halaman Prototype**: 01 Jurnal hari ini, 02 Ubah chip (sheet/overlay), 03 Daftar jurnal, 03b Jurnal hari lalu, 04 Pembagian, 05 Detail pos 50%, 06 Atur pembagian, 06b Total belum 100%, 07 Rencana pembayaran, 08 Saldo bank, 09 Lainnya, 10 Kategori, 11 Tampilan, 12 Sinkron & backup. Flow mulai di 01.
+- Tampilan: pilihan Gelap/Terang dan aksen mengganti mode variable `Color` dan `Accent` saat presentasi.
+- Preview PNG: `figcraft/preview/prototype.png`.
+- **Halaman Prototype Desktop & Tablet**: desktop 1440×900 dengan `SideNav` (sidebar), tablet 834×1194 dengan `NavRail`. Desktop: D1 Jurnal (daftar hari + editor + panel ringkasan), D3 Pembagian (pos 2 kolom), D5 Rencana, D6/D7 Lainnya dua panel (Tampilan, Saldo bank), dialog D2 Ubah chip dan D4 Atur pembagian (overlay tengah). Tablet: T1–T5 dengan isi yang sama, satu kolom + grid 2 kolom. Flow `Rutin · Desktop` mulai D1, `Rutin · Tablet` mulai T1.
+- Preview PNG desktop/tablet: `figcraft/preview/prototype-desktop-tablet.png`.
 
 ## File di folder ini
 

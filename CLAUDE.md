@@ -18,7 +18,7 @@ Detail dan alasan: `docs/tech-stack/tech-stack.md`.
 - Supabase sebagai backend: Postgres, Anonymous Sign-In, Edge Functions, `pg_cron`
 - Integrasi: Google Apps Script (Sheets + backup Drive), Notion API (rekap bulanan)
 - Recharts untuk grafik
-- Hosting: Cloudflare Pages, deploy otomatis dari GitHub
+- Hosting: Vercel Hobby (`*.vercel.app`), deploy otomatis dari GitHub, dilindungi Vercel Authentication. Domain sendiri + VPS (Dokploy) menyusul
 
 ## Struktur folder (modular)
 Bagian bersama ada di `src/core/`. Setiap kebiasaan adalah satu modul di `src/modules/<nama>/` dengan halaman, tabel, dan logikanya sendiri.
@@ -32,13 +32,17 @@ src/
     settings/          # pengaturan, tema, warna aksen, aktif/nonaktif modul
     backup/            # ekspor/impor JSON/CSV
     integrations/      # panggilan ke Edge Function (Sheets, Notion)
-  components/ui/       # komponen shadcn/ui
+  components/          # Atomic Design, komponen bersama
+    ui/                # atoms: komponen shadcn/ui (Button, Input, Badge, ...)
+    molecules/         # gabungan atoms (misal CategoryChip, AmountInput)
+    organisms/         # bagian layar utuh (misal BottomNav, BudgetSummaryCard)
+    templates/         # kerangka halaman (misal AppShell, ModulePageLayout)
   modules/
     keuangan/          # modul 1: jurnal pengeluaran
       module.ts        # manifest: id, nama, ikon, route, daftar tabel yang disinkron
       db.ts            # tabel Dexie milik modul
-      pages/
-      components/
+      pages/           # pages: halaman modul, memakai templates
+      components/      # molecules/organisms khusus modul ini
       lib/             # logika modul (misal parser jurnal)
 supabase/
   migrations/          # 0001_core.sql, 0100_keuangan.sql, ...
@@ -48,15 +52,18 @@ docs/
 
 Aturan modul:
 - Modul hanya boleh import dari `src/core/` dan `src/components/`, tidak dari modul lain.
+- Atomic Design: atoms tidak import molecules/organisms; molecules hanya import atoms; organisms boleh import atoms dan molecules. Komponen yang dipakai 2 modul atau lebih dipindah ke `src/components/`.
+- Data lokal lewat Dexie (tabel bertipe TypeScript). Tidak pakai ORM di server: skema ditulis SQL di `supabase/migrations/`, tipe dibuat dengan `npx supabase gen types typescript`.
 - UI hanya membaca dan menulis lewat Dexie. Panggilan Supabase hanya di `src/core/sync/`.
 - Tambah modul baru = folder baru di `src/modules/` + `module.ts` + migrasi SQL baru + daftar di `src/app/`. Kode modul lain tidak diubah.
 - Tabel modul tetap wajib punya `user_id`, RLS, `updated_at`, dan `deleted` supaya ikut sinkron dan backup.
 
 ## Perintah
-- `npm run dev`: jalankan server pengembangan
-- `npm run build`: build produksi
-- `npm run lint`: cek lint
-- `npm run test`: jalankan test
+Package manager: Bun. Jangan pakai npm/pnpm agar lockfile tetap satu (`bun.lock`).
+- `bun run dev`: jalankan server pengembangan
+- `bun run build`: build produksi
+- `bun run lint`: cek lint
+- `bun run test`: jalankan test
 
 ## Aturan
 - Teks UI dalam Bahasa Indonesia.
@@ -67,7 +74,7 @@ Aturan modul:
 - Setiap tabel Supabase wajib punya kolom `user_id` dan Row Level Security (RLS).
 - Perubahan skema database lewat file migrasi di `supabase/migrations`, bukan lewat dashboard.
 - Jangan commit `.env`. Kunci Supabase hanya `anon key` di frontend; `service_role` tidak boleh ada di kode klien.
-- Jalankan `npm run lint` dan `npm run test` sebelum menyatakan pekerjaan selesai.
+- Jalankan `bun run lint` dan `bun run test` sebelum menyatakan pekerjaan selesai.
 
 ## Alur kerja fitur
 1. Baca spesifikasi fitur di `docs/prd/`.
