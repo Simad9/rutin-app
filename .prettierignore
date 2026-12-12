@@ -1,0 +1,6 @@
+bun.lock
+dist
+dev-dist
+src/core/sync/database.types.ts
+docs
+supabase

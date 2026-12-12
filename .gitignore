@@ -1,4 +1,43 @@
-# Logs
+# --- Dependensi & hasil build (dibuat ulang dengan `bun install` / `bun run build`) ---
+node_modules
+dist
+dist-ssr
+dev-dist
+*.tsbuildinfo
+.vite
+coverage
+
+# --- Rahasia: JANGAN di-push ---
+# Semua .env (lokal, dev, prod). Template tanpa isi boleh di-push.
+.env
+.env.*
+*.local
+!.env.example
+# Kunci/sertifikat
+*.pem
+*.key
+
+# --- Supabase CLI: state lokal & rahasia Edge Functions ---
+# (supabase/config.jsonc, migrations/, functions/ tetap di-push)
+supabase/.temp
+supabase/.branches
+supabase/.env
+supabase/functions/.env
+supabase/functions/**/.env
+
+# --- Test (Vitest/Playwright) ---
+test-results
+playwright-report
+blob-report
+playwright/.cache
+playwright/.auth
+
+# --- Claude Code: setelan pribadi ---
+# .claude/settings.json dan .claude/skills tetap di-push (setelan proyek bersama)
+.claude/settings.local.json
+CLAUDE.local.md
+
+# --- Log ---
 logs
 *.log
 npm-debug.log*
@@ -6,19 +45,21 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
+bun-debug.log*
 
-node_modules
-dist
-dist-ssr
-*.local
-
-# Editor directories and files
+# --- Editor & OS ---
 .vscode/*
 !.vscode/extensions.json
+!.vscode/settings.json
 .idea
 .DS_Store
+Thumbs.db
+desktop.ini
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
+
+# --- Deploy ---
+.vercel
