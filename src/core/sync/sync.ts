@@ -19,6 +19,19 @@ const SYNC_INTERVAL_MS = 5 * 60 * 1000
 type RemoteTable = keyof Database['public']['Tables']
 let running: Promise<void> | null = null
 
+const INITIAL_SYNC_TIMEOUT_MS = 8000
+let initialSync: Promise<void> | null = null
+
+/**
+ * Selesai setelah sinkron pertama saat app dibuka (berhasil, gagal, atau lewat 8 detik).
+ * Tunggu ini sebelum membuat data bawaan (kategori, budget bulan), supaya data dari
+ * server ditarik dulu dan tidak dobel. Sebelum startSyncLoop dipanggil (misal di test),
+ * langsung selesai.
+ */
+export function whenInitialSync(): Promise<void> {
+  return initialSync ?? Promise.resolve()
+}
+
 async function ensureSession(): Promise<string | null> {
   if (!supabase) return null
   const { data } = await supabase.auth.getSession()
@@ -104,7 +117,10 @@ export function syncNow(): Promise<void> {
 
 /** Pemicu: buka app, event online, kembali fokus, interval 5 menit. */
 export function startSyncLoop() {
-  void syncNow()
+  initialSync = Promise.race([
+    syncNow(),
+    new Promise<void>((resolve) => window.setTimeout(resolve, INITIAL_SYNC_TIMEOUT_MS)),
+  ])
   window.addEventListener('online', () => void syncNow())
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') void syncNow()
