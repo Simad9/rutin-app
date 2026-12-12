@@ -205,7 +205,7 @@
     // Allow/disallow new user signups to your project. Existing users can still sign in.
     "enable_signup": true,
     // Allow/disallow anonymous sign-ins to your project.
-    "enable_anonymous_sign_ins": false,
+    "enable_anonymous_sign_ins": true,
     // Allow/disallow testing manual linking of accounts
     "enable_manual_linking": false,
     // Passwords shorter than this value will be rejected as weak. Minimum 6, recommended 8 or more.
@@ -463,6 +463,14 @@
     // "secrets": {
     //   "secret_key": "env(SECRET_VALUE)"
     // },
+  },
+
+  // Edge Functions Rutin: JWT diperiksa di kode (user dari app) atau lewat
+  // header x-cron-secret (pg_cron), jadi verifikasi bawaan dimatikan.
+  "functions": {
+    "sync-sheet": { "verify_jwt": false },
+    "weekly-backup": { "verify_jwt": false },
+    "notion-monthly-recap": { "verify_jwt": false }
   },
 
   "analytics": {
