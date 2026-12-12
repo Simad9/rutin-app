@@ -27,6 +27,10 @@ export const router = createBrowserRouter([
           ),
           { path: 'tampilan', Component: TampilanPage },
           {
+            path: 'tautan',
+            lazy: async () => ({ Component: (await import('@/core/settings/TautanPage')).default }),
+          },
+          {
             path: 'sinkron',
             lazy: async () => ({
               Component: (await import('@/core/settings/SettingsPage')).default,

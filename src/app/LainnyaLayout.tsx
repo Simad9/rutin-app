@@ -1,4 +1,4 @@
-import { Palette, RefreshCw } from 'lucide-react'
+import { Link2, Palette, RefreshCw } from 'lucide-react'
 import { Outlet, useLocation } from 'react-router'
 import { ListGroup, ListRow } from '@/components/molecules/ListRow'
 import { useActiveNav } from '@/core/hooks/useActiveNav'
@@ -15,6 +15,12 @@ const CORE_GROUPS = [
         label: 'Sinkron & backup',
         description: 'Google Sheets, Notion, ekspor',
         icon: RefreshCw,
+      },
+      {
+        to: '/lainnya/tautan',
+        label: 'Tautan',
+        description: 'Spreadsheet, Docs, Notion, template',
+        icon: Link2,
       },
     ],
   },

@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { BookOpen, Download, Sheet } from 'lucide-react'
+import { BookOpen, Download, ExternalLink, Sheet } from 'lucide-react'
+import { Link } from 'react-router'
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { ModulePageLayout } from '@/components/templates/ModulePageLayout'
@@ -12,6 +13,7 @@ import { formatDateTime } from '@/core/lib/format'
 import { cn } from '@/core/lib/utils'
 import { useSyncStatus } from '@/core/sync/status'
 import { syncNow } from '@/core/sync/sync'
+import { useSettings } from './settings'
 
 const STATUS_TEXT = {
   local: 'Belum tersinkron, data aman di perangkat',
@@ -47,8 +49,28 @@ function ServiceCard({
   )
 }
 
+function OpenLink({ url, fallback }: { url: string | undefined; fallback: string }) {
+  if (!url) {
+    return (
+      <Button asChild variant="outline">
+        <Link to="/lainnya/tautan">{fallback}</Link>
+      </Button>
+    )
+  }
+  return (
+    <Button asChild variant="outline">
+      <a href={url} target="_blank" rel="noopener noreferrer">
+        Buka <ExternalLink className="size-4" aria-hidden />
+      </a>
+    </Button>
+  )
+}
+
 export default function SettingsPage() {
   const { status, lastSyncedAt } = useSyncStatus()
+  const { links } = useSettings()
+  const sheetsUrl = links.find((l) => l.kind === 'sheets')?.url
+  const notionUrl = links.find((l) => l.kind === 'notion')?.url
   const errors = useLiveQuery(() => db.error_logs.orderBy('id').reverse().limit(50).toArray(), [])
 
   return (
@@ -65,14 +87,16 @@ export default function SettingsPage() {
           {STATUS_TEXT[status]}
           {lastSyncedAt && ` · terakhir ${formatDateTime(lastSyncedAt)}`}
         </p>
-        <Button
-          variant="secondary"
-          className="w-full"
-          disabled={status === 'syncing'}
-          onClick={() => void syncNow()}
-        >
-          Sinkron sekarang
-        </Button>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Button
+            variant="secondary"
+            disabled={status === 'syncing'}
+            onClick={() => void syncNow()}
+          >
+            Sinkron sekarang
+          </Button>
+          <OpenLink url={sheetsUrl} fallback="Tambah tautan spreadsheet" />
+        </div>
       </ServiceCard>
 
       <ServiceCard
@@ -83,6 +107,7 @@ export default function SettingsPage() {
         <p className="rounded-sm bg-muted px-3 py-2 text-xs text-muted-foreground">
           Halaman rekap bulan lalu dibuat di Notion setelah data tersinkron.
         </p>
+        <OpenLink url={notionUrl} fallback="Tambah tautan Notion" />
       </ServiceCard>
 
       <ServiceCard
