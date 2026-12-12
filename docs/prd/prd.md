@@ -1,6 +1,6 @@
 # PRD: Rutin — Modul 1: Jurnal Pengeluaran
 
-Status: v1.6 (siap review) (11 Des 2026). Bagian bertanda **[asumsi]** belum dikonfirmasi Wijdan.
+Status: v1.8 (siap review) (12 Des 2026). Bagian bertanda **[asumsi]** belum dikonfirmasi Wijdan.
 
 ## 1. Latar Belakang
 Wijdan punya beberapa kebiasaan harian yang saat ini tersebar di banyak alat (Google Docs, Google Sheets, Notion). Setiap hari ada langkah manual yang berulang, sehingga terasa repot. Aplikasi ini menyatukan kebiasaan-kebiasaan itu dan memotong langkah yang tidak perlu.
@@ -63,6 +63,8 @@ Pembagian saat ini:
 - Kategori yang tidak dikenal otomatis masuk ke pos 10%.
 - Setiap kategori punya pos default, tapi setiap item bisa dipindah ke pos lain dengan satu ketukan. Contoh: `barang-barang` (belanja minimarket) default 50%, bisa dipindah ke 40% bila perlu.
 - Bagian **"Tidak dihitung"** (di Sheets: "Tidak perlu dimasukin, demi kewarasan"): item yang dipindah ke sini tidak masuk pengeluaran bulanan.
+  - Alur: tulis jurnal seperti biasa (semua item masuk pembagian), lalu buka Pembagian, pilih pos, ketuk kategorinya, dan tekan tombol "Tidak dihitung" pada pengeluaran yang mau dipisah. Pengeluaran lain di kategori yang sama tetap dihitung.
+  - Isi "Tidak dihitung" bisa dilihat dari Pembagian, dan tiap item bisa dikembalikan ("Hitung lagi").
 - Jumlah pos: 3 (tetap untuk MVP).
 
 ### Template bulanan
@@ -71,21 +73,25 @@ Pembagian saat ini:
 
 ### Saldo bank
 - Mencatat saldo per rekening (contoh: BCA, BSI) beserta potongan biaya admin bulanan.
-- Mencatat dana yang disimpan/dipisah di bank (contoh: simpan 500.000, simpan 1.000.000 gabungan) dan sisa saldo setelahnya.
+- Saldo dan biaya admin memakai 2 angka di belakang koma, sama seperti di spreadsheet (contoh Rp1.250.000,50).
 - Total uang dari semua rekening.
-- **Saldo bank terpisah dari pengeluaran:** saldo diisi manual kapan saja (misal dari m-banking) dan tidak dipotong otomatis oleh pengeluaran. Saldo tidak di-reset tiap bulan.
-- Tujuannya visual "aman": pengeluaran bulan ini dan uang di bank terlihat berdampingan di dashboard.
+- **Saldo bank terpisah dari pengeluaran:** saldo diisi manual kapan saja (misal dari m-banking) dan tidak dipotong budget maupun pengeluaran. Saldo tidak di-reset tiap bulan.
+- Kartu "Uang di bank" tampil di Jurnal (HP, tablet, desktop) dan Pembagian: total uang dan sisa uang save.
 - Budget bulanan (jatah) terpisah dari saldo bank: diisi dari template setiap tanggal 1.
-- **Potong Uang** = Total Uang − rancangan pengeluaran bulan ini (budget + rencana pembayaran). Boleh minus, karena sebagian uang disimpan di dana lain yang bisa dicairkan.
 
-### Overload (cadangan)
-- Pos cadangan di luar 100%, default 15% dari budget.
-- Jika pos 40% sudah penuh, kelebihannya otomatis masuk ke Overload.
-- Persentase Overload bisa diubah. Hanya pos 40% yang luber ke Overload.
+### Dana disimpan (di halaman Rencana)
+- Nominal yang disimpan/dipisah bulan ini diatur sendiri (contoh: simpan 500.000, simpan gabungan 1.000.000), bisa ditambah, diubah, dan dihapus.
+- **Uang save tinggal** = Total uang di bank − semua dana disimpan bulan itu.
+- Tidak ada lagi "Potong uang" (total bank − budget − rencana).
+
+### Overload
+- Overload bukan pos atau kategori sendiri: ia bagian dari Pengeluaran sedang (40%).
+- Seperti di spreadsheet, Pengeluaran sedang menampung 15 baris kategori (urut kemunculan pertama di bulan itu). Kategori ke-16 dan seterusnya dijumlahkan ke baris "Overload" di pos itu.
+- Pemakaian pos 40% tetap menghitung semua kategorinya, termasuk baris Overload. Jadi hanya ada 3 pos: Makan & penting, Pengeluaran sedang, Tidak wajib.
 
 ### Rencana Pembayaran
 - Menu daftar rencana pembayaran bulan ini, contoh: bayar kost, kuota, galon, bensin, listrik, makan + jajan, main (top up).
-- Setiap baris punya nama dan nominal. Totalnya ikut mengurangi Potong Uang.
+- Setiap baris punya nama dan nominal.
 - Ikut tersalin ke bulan baru lewat template bulanan.
 
 ## 5. Fitur MVP
@@ -93,8 +99,9 @@ Pembagian saat ini:
 ### 5.1 Jurnal Harian
 - Satu entri per tanggal, berisi teks bebas.
 - Tanggal dan nama hari terisi otomatis.
-- Bisa membuka dan mengedit hari sebelumnya.
-- Daftar jurnal per bulan, seperti dokumen sekarang.
+- Bisa membuka dan mengedit hari sebelumnya, termasuk hari yang terlewat (belum pernah ditulis), lewat pemilih tanggal atau daftar jurnal.
+- Daftar jurnal per bulan menampilkan semua tanggal sampai hari ini; hari yang kosong ditandai "Belum ditulis".
+- Bisa pindah ke bulan sebelumnya (daftar jurnal, Pembagian, Rencana) dan lewat menu Arsip bulan.
 
 ### 5.2 Ringkasan Otomatis
 - Sistem membaca jurnal dan membuat ringkasan per kategori, format sama seperti sekarang: `makan 32 - jajan 5 - obat 5`.
@@ -102,7 +109,10 @@ Pembagian saat ini:
 - Kategori ditebak dari kata kunci (makan siang, warteg, kwetiau → makan; molen, gorengan → jajan; galon → galon).
 - Ringkasan tampil sebagai chip yang bisa diedit: ubah kategori, ubah angka, tambah, hapus.
 - Tanpa tombol konfirmasi: chip langsung dihitung. Koreksi bila salah; hasil koreksi disimpan sebagai kata kunci baru, jadi tebakan makin akurat.
-- Metode baca: aturan kata kunci + pola angka (gratis, jalan offline) **[asumsi]**. Opsi AI bisa ditambah nanti.
+- Metode baca: aturan kata kunci + pola angka (gratis, jalan offline), tanpa AI. Opsi AI bisa ditambah nanti.
+- Kata yang tidak dikenal tidak disembunyikan: chip memakai kata aslinya dengan tanda "?" dan warna peringatan (misal `payung ? 30`), plus keterangan jumlah yang belum dikenal. Sampai dipilih kategorinya, item masuk pos 10%.
+- Dari dialog chip yang belum dikenal, user langsung memilih kategori yang ada atau membuat kategori baru, mengisi kata kuncinya (terisi otomatis dengan kata asli), dan memilih pos. Kata kunci tersimpan untuk jurnal berikutnya.
+- Satu chip menggabungkan item sekategori; jika isinya lebih dari satu item, dialog chip menampilkan tiap item supaya bisa dipindah sendiri (misal ke "Tidak dihitung").
 
 ### 5.3 Dashboard Budget Bulanan
 - Tampilan terpisah "Pembagian": input budget bulanan dan persentase tiap pos (default 50/40/10), dengan indikator total 100%.
@@ -122,6 +132,11 @@ Pembagian saat ini:
 - Arah Sheets → aplikasi: daftar kategori dan budget bulanan bisa dibaca dari Sheets.
 - Aplikasi menulis ke tab khusus (misal `Data App`) di spreadsheet, bukan langsung ke sel layout Tabungan. Sheet Tabungan cukup mengambil angka dari tab itu lewat rumus, jadi layout bisa diubah tanpa merusak sinkron.
 - Sinkron otomatis setiap ada perubahan chip, plus tombol "Sinkron sekarang".
+
+### 5.5b Tautan Cepat
+- Menu **Lainnya > Tautan**: simpan tautan ke spreadsheet Kalkulator Tabungan, Docs "Track Keuangan - NOW", halaman Notion, dan template. Sekali ketuk langsung terbuka di tab baru.
+- Hanya alamat `https://`. Tautan disimpan di `settings.links` (ikut sinkron), tidak membuka atau mengubah isi dokumennya.
+- Kartu Google Sheets dan Rekap Notion di Sinkron & backup punya tombol "Buka" ke tautan yang sesuai.
 
 ### 5.6 Offline dan Penyimpanan
 - Data disimpan dulu di perangkat (IndexedDB via Dexie.js), sinkron ke Supabase saat online.
@@ -164,7 +179,7 @@ Pembagian saat ini:
 | `categories` | `id`, `user_id`, `name`, `pos` (A/B/C), `is_daily_meal`, `keywords[]` |
 | `journal_entries` | `id`, `user_id`, `date`, `text`, `confirmed_at`, `synced_at` |
 | `expense_items` | `id`, `entry_id`, `user_id`, `category_id`, `pos_override` (A/B/C/overload/excluded), `amount` (rupiah), `source_text` |
-| `bank_accounts` | `id`, `user_id`, `name`, `balance`, `monthly_admin_fee` |
+| `bank_accounts` | `id`, `user_id`, `name`, `balance`, `monthly_admin_fee` (numeric 2 desimal) |
 | `bank_holds` | `id`, `user_id`, `month`, `label`, `amount` (dana yang disimpan/dipisah) |
 | `planned_payments` | `id`, `user_id`, `month`, `name`, `amount` |
 
@@ -176,6 +191,7 @@ Semua tabel memakai `user_id` + Row Level Security agar siap multi-user.
 - Tidak ada data hilang saat offline.
 - Format angka Indonesia (Rp, titik ribuan, koma desimal).
 - Zona waktu Asia/Jakarta mengikuti perangkat.
+- Test memakai data palsu. Data asli (jurnal, saldo, ekspor Sheets/Docs) untuk uji coba disimpan di folder `test-data/` yang di-ignore git dan tidak pernah di-push.
 
 ## 9. Ukuran Keberhasilan
 - Tidak lagi membuka Docs dan Sheets untuk mencatat harian.

@@ -66,3 +66,11 @@ desktop.ini
 
 # --- graphify: graph kode lokal (dibuat ulang dengan `graphify update .`) ---
 graphify-out/
+
+# --- Data asli untuk uji coba (jangan di-push) ---
+test-data/
+
+# --- Data pribadi untuk impor (ekspor Docs/Sheets asli): JANGAN di-push ---
+# Test hanya boleh memakai data palsu.
+data-import/*
+!data-import/README.md
