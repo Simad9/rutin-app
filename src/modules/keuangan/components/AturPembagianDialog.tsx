@@ -148,19 +148,6 @@ function AturForm({ onOpenChange, budget }: Props) {
         </Card>
       </div>
 
-      <div className="space-y-2">
-        <p className="text-sm font-medium">Di luar 100%</p>
-        <Card className="flex items-center gap-3 border-dashed px-4 py-3">
-          <label htmlFor="overload_pct" className="min-w-0 flex-1">
-            <span className="block">{POS_META.overload.label}</span>
-            <span className="tabular block text-xs text-muted-foreground">
-              {nominal(draft.overload_pct)} · menampung luberan pos {draft.pos_b_pct}%
-            </span>
-          </label>
-          <PctInput id="overload_pct" value={draft.overload_pct} onChange={set('overload_pct')} />
-        </Card>
-      </div>
-
       <DialogDescription>
         Berlaku untuk {monthName(budget.month)} dan template bulan berikutnya. Bulan yang sudah
         lewat tetap memakai persentasenya sendiri.

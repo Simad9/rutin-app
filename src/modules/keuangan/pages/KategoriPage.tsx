@@ -131,7 +131,7 @@ function CategoryForm({
     }
   }
 
-  const save = () => {
+  const save = async () => {
     const clean = name.trim().toLowerCase()
     const list = [
       ...new Set(
@@ -141,7 +141,7 @@ function CategoryForm({
           .filter(Boolean),
       ),
     ]
-    return saveCategory({ id: category?.id, name: clean, pos, is_daily_meal: meal, keywords: list })
+    await saveCategory({ id: category?.id, name: clean, pos, is_daily_meal: meal, keywords: list })
   }
 
   return (

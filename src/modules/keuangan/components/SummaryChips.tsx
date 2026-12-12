@@ -2,6 +2,7 @@ import { Sparkles } from 'lucide-react'
 import { useState } from 'react'
 import { Chip } from '@/components/ui/chip'
 import { formatRupiah } from '@/core/lib/format'
+import { cn } from '@/core/lib/utils'
 import type { BudgetMonth, Category, ExpenseItem } from '../db'
 import { groupChips, type ChipGroup } from '../lib/budget'
 import { formatRibu } from '../lib/parser'
@@ -21,6 +22,7 @@ export function SummaryChips({
   const [editing, setEditing] = useState<ChipGroup | null>(null)
   const [open, setOpen] = useState(false)
   const chips = groupChips(items, categories)
+  const unknownCount = chips.filter((c) => c.unknown && c.pos !== 'excluded').length
   const total = chips.filter((c) => c.pos !== 'excluded').reduce((s, c) => s + c.amount, 0)
 
   const openWith = (group: ChipGroup | null) => {
@@ -42,9 +44,14 @@ export function SummaryChips({
           <Chip
             key={chip.key}
             onClick={() => openWith(chip)}
-            className={chip.pos === 'excluded' ? 'line-through opacity-70' : undefined}
+            aria-label={chip.unknown ? `${chip.label}, belum dikenal` : undefined}
+            className={cn(
+              chip.pos === 'excluded' && 'line-through opacity-70',
+              chip.unknown && 'border-warning text-warning',
+            )}
           >
             {chip.label}
+            {chip.unknown && ' ?'}
             <span className="tabular font-semibold text-primary">{formatRibu(chip.amount)}</span>
           </Chip>
         ))}
@@ -52,9 +59,15 @@ export function SummaryChips({
           + Tambah
         </Chip>
       </div>
-      <p className="text-xs text-muted-foreground">
-        Ketuk chip untuk ubah kategori, angka, atau pos.
-      </p>
+      {unknownCount > 0 ? (
+        <p className="text-xs text-warning" aria-live="polite">
+          {unknownCount} belum dikenal, ketuk untuk pilih kategori.
+        </p>
+      ) : (
+        <p className="text-xs text-muted-foreground">
+          Ketuk chip untuk ubah kategori, angka, atau pos.
+        </p>
+      )}
       <ChipDialog
         open={open}
         onOpenChange={setOpen}

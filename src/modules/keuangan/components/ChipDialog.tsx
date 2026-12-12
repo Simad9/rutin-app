@@ -11,12 +11,30 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
-import { NativeSelect } from '@/components/ui/select'
-import type { BudgetMonth, Category, PosOverride } from '../db'
-import { addChip, deleteChip, updateChip } from '../lib/actions'
+import { Input } from '@/components/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectSeparator,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { formatRupiah } from '@/core/lib/format'
+import type { BudgetMonth, Category, Pos, PosOverride } from '../db'
+import {
+  addChip,
+  deleteChip,
+  saveCategory,
+  setItemExcluded,
+  updateChip,
+  type ChipInput,
+} from '../lib/actions'
 import { POS_META, posPct, type ChipGroup } from '../lib/budget'
 
 const POS_CHOICES: PosOverride[] = ['A', 'B', 'C', 'excluded']
+const NONE = '__none'
+const NEW = '__new'
 
 interface ChipDialogProps {
   open: boolean
@@ -36,7 +54,9 @@ export function ChipDialog(props: ChipDialogProps) {
 }
 
 function ChipForm({ onOpenChange, date, group, categories, budget }: ChipDialogProps) {
-  const [categoryId, setCategoryId] = useState(group?.categoryId ?? '')
+  const [categoryId, setCategoryId] = useState(group?.categoryId ?? NONE)
+  const [newName, setNewName] = useState(group?.unknown ? group.label : '')
+  const [keyword, setKeyword] = useState(group?.unknown ? group.label : '')
   const [amount, setAmount] = useState(group?.amount ?? 0)
   const [pos, setPos] = useState<PosOverride>(group?.pos ?? 'C')
   const [busy, setBusy] = useState(false)
@@ -52,7 +72,24 @@ function ChipForm({ onOpenChange, date, group, categories, budget }: ChipDialogP
     }
   }
 
-  const input = { categoryId: categoryId || null, amount, pos }
+  const isNew = categoryId === NEW
+  const canSave = amount > 0 && (!isNew || newName.trim().length > 0)
+
+  const save = async () => {
+    let id: string | null = categoryId === NONE ? null : categoryId
+    if (isNew) {
+      const categoryPos: Pos = pos === 'A' || pos === 'B' ? pos : 'C'
+      const created = await saveCategory({
+        name: newName.trim().toLowerCase(),
+        pos: categoryPos,
+        is_daily_meal: false,
+        keywords: [],
+      })
+      id = created.id
+    }
+    const input: ChipInput = { categoryId: id, amount, pos, keyword: keyword.trim() || undefined }
+    await (group ? updateChip(group, input) : addChip(date, input))
+  }
 
   return (
     <DialogContent mobile="sheet" aria-describedby={undefined}>
@@ -60,32 +97,100 @@ function ChipForm({ onOpenChange, date, group, categories, budget }: ChipDialogP
         <DialogTitle>{group ? 'Ubah chip' : 'Tambah chip'}</DialogTitle>
       </DialogHeader>
 
-      {sources.length > 0 && (
-        <div className="rounded-sm bg-muted px-3 py-2">
-          <p className="text-xs text-muted-foreground">Dari jurnal</p>
-          <p className="text-sm">{sources.map((s) => `“${s}”`).join(' + ')}</p>
+      {group?.unknown && (
+        <p className="rounded-sm border border-warning/60 px-3 py-2 text-sm text-warning">
+          Kata “{group.label}” belum dikenal. Pilih kategori yang ada atau buat kategori baru, lalu
+          simpan sebagai kata kunci.
+        </p>
+      )}
+
+      {group && group.items.length > 1 ? (
+        <div className="space-y-2">
+          <p className="text-xs text-muted-foreground">
+            Isi chip ({group.items.length} pengeluaran)
+          </p>
+          <ul className="divide-y rounded-sm bg-muted">
+            {group.items.map((item) => (
+              <li key={item.id} className="flex items-center gap-3 px-3 py-2">
+                <span className="min-w-0 flex-1 text-sm">
+                  {item.source_text ? `“${item.source_text}”` : 'Ditambah manual'}
+                </span>
+                <span className="tabular shrink-0 text-sm font-medium">
+                  {formatRupiah(item.amount)}
+                </span>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={busy}
+                  onClick={() => void run(() => setItemExcluded(item, group.pos !== 'excluded'))}
+                >
+                  {group.pos === 'excluded' ? 'Hitung lagi' : 'Tidak dihitung'}
+                </Button>
+              </li>
+            ))}
+          </ul>
         </div>
+      ) : (
+        sources.length > 0 && (
+          <div className="rounded-sm bg-muted px-3 py-2">
+            <p className="text-xs text-muted-foreground">Dari jurnal</p>
+            <p className="text-sm">{sources.map((s) => `“${s}”`).join(' + ')}</p>
+          </div>
+        )
       )}
 
       <div className="space-y-2">
         <Label htmlFor="chip-kategori">Kategori</Label>
-        <NativeSelect
-          id="chip-kategori"
+        <Select
           value={categoryId}
-          onChange={(e) => {
-            const next = e.target.value
+          onValueChange={(next) => {
             setCategoryId(next)
-            setPos(categories.find((c) => c.id === next)?.pos ?? 'C')
+            if (next !== NEW) setPos(categories.find((c) => c.id === next)?.pos ?? 'C')
           }}
         >
-          <option value="">lainnya (tidak dikenal)</option>
-          {categories.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </NativeSelect>
+          <SelectTrigger id="chip-kategori">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={NEW}>+ Kategori baru</SelectItem>
+            <SelectItem value={NONE}>lainnya (tidak dikenal)</SelectItem>
+            <SelectSeparator />
+            {categories.map((c) => (
+              <SelectItem key={c.id} value={c.id}>
+                {c.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
+
+      {isNew && (
+        <div className="space-y-2">
+          <Label htmlFor="chip-kategori-baru">Nama kategori baru</Label>
+          <Input
+            id="chip-kategori-baru"
+            value={newName}
+            onChange={(e) => setNewName(e.target.value)}
+            autoComplete="off"
+          />
+        </div>
+      )}
+
+      {categoryId !== NONE && (
+        <div className="space-y-2">
+          <Label htmlFor="chip-kata-kunci">Kata kunci</Label>
+          <Input
+            id="chip-kata-kunci"
+            value={keyword}
+            onChange={(e) => setKeyword(e.target.value)}
+            placeholder="misal: payung"
+            autoComplete="off"
+          />
+          <p className="text-xs text-muted-foreground">
+            Kata ini dikenali sebagai kategori di atas mulai jurnal berikutnya.
+          </p>
+        </div>
+      )}
 
       <div className="space-y-2">
         <Label htmlFor="chip-nominal">Nominal</Label>
@@ -105,7 +210,9 @@ function ChipForm({ onOpenChange, date, group, categories, budget }: ChipDialogP
       </fieldset>
 
       <DialogDescription>
-        Koreksi kategori disimpan sebagai kata kunci baru, jadi tebakan berikutnya makin tepat.
+        {isNew
+          ? 'Kategori baru masuk ke pos yang dipilih. Pos “Tidak dihitung” membuat kategori masuk pos 10%.'
+          : 'Koreksi kategori disimpan sebagai kata kunci baru, jadi tebakan berikutnya makin tepat.'}
       </DialogDescription>
 
       <DialogFooter>
@@ -122,10 +229,7 @@ function ChipForm({ onOpenChange, date, group, categories, budget }: ChipDialogP
             Batal
           </Button>
         )}
-        <Button
-          disabled={busy || amount <= 0}
-          onClick={() => void run(() => (group ? updateChip(group, input) : addChip(date, input)))}
-        >
+        <Button disabled={busy || !canSave} onClick={() => void run(save)}>
           Simpan
         </Button>
       </DialogFooter>

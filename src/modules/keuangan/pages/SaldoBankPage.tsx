@@ -3,36 +3,37 @@ import { useState } from 'react'
 import { AmountInput } from '@/components/molecules/AmountInput'
 import { ListGroup, ListRow } from '@/components/molecules/ListRow'
 import { SectionTitle } from '@/components/molecules/SectionTitle'
-import { NameAmountDialog } from '@/components/organisms/NameAmountDialog'
 import { ModulePageLayout } from '@/components/templates/ModulePageLayout'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { formatRupiah, monthKey } from '@/core/lib/format'
-import type { BankAccount, BankHold } from '../db'
-import { removeRow, saveBankAccount, saveBankHold, updateBalances } from '../lib/actions'
-import { useBankAccounts, useBankHolds } from '../lib/hooks'
+import { Link } from 'react-router'
+import { formatRupiahCents } from '@/core/lib/format'
+import type { BankAccount } from '../db'
+import { removeRow, saveBankAccount, updateBalances } from '../lib/actions'
+import { summarizeBank } from '../lib/budget'
+import { useBankAccounts } from '../lib/hooks'
 
 export default function SaldoBankPage() {
-  const month = monthKey()
   const accounts = useBankAccounts()
-  const holds = useBankHolds(month)
   const [account, setAccount] = useState<BankAccount | 'baru' | null>(null)
-  const [hold, setHold] = useState<BankHold | 'baru' | null>(null)
   const [updating, setUpdating] = useState(false)
-  const total = accounts?.reduce((s, a) => s + a.balance, 0) ?? 0
-  const held = holds?.reduce((s, h) => s + h.amount, 0) ?? 0
-  const editingHold = hold === 'baru' ? null : hold
+  const total = summarizeBank(accounts?.map((a) => a.balance) ?? [], []).totalMoney
 
   return (
     <ModulePageLayout title="Saldo bank" back="/lainnya" backMobileOnly className="max-w-xl">
       <Card className="space-y-1 p-4">
         <p className="text-sm text-muted-foreground">Total uang</p>
-        <p className="tabular text-3xl font-semibold">{formatRupiah(total)}</p>
+        <p className="tabular text-3xl font-semibold">{formatRupiahCents(total)}</p>
         <p className="text-xs text-muted-foreground">
-          Diisi manual dari m-banking. Tidak dipotong pengeluaran dan tidak di-reset tiap bulan.
+          Diisi manual dari m-banking. Tidak dipotong budget dan tidak di-reset tiap bulan. Dana
+          disimpan diatur di{' '}
+          <Link to="/keuangan/rencana" className="text-primary underline-offset-4 hover:underline">
+            Rencana
+          </Link>
+          .
         </p>
       </Card>
 
@@ -45,8 +46,8 @@ export default function SaldoBankPage() {
                 key={a.id}
                 icon={Landmark}
                 title={a.name}
-                description={`Admin ${formatRupiah(a.monthly_admin_fee)}/bulan`}
-                value={formatRupiah(a.balance)}
+                description={`Admin ${formatRupiahCents(a.monthly_admin_fee)}/bulan`}
+                value={formatRupiahCents(a.balance)}
                 onClick={() => setAccount(a)}
               />
             ))}
@@ -57,29 +58,6 @@ export default function SaldoBankPage() {
         </Button>
       </section>
 
-      <section className="space-y-3">
-        <SectionTitle>Dana disimpan / dipisah</SectionTitle>
-        <ListGroup>
-          {holds?.map((h) => (
-            <ListRow
-              key={h.id}
-              title={h.label}
-              value={formatRupiah(h.amount)}
-              chevron={false}
-              onClick={() => setHold(h)}
-            />
-          ))}
-          <ListRow
-            title="Sisa setelah disimpan"
-            value={formatRupiah(total - held)}
-            className="bg-muted/60"
-          />
-        </ListGroup>
-        <Button variant="ghost" className="w-full justify-start" onClick={() => setHold('baru')}>
-          + Tambah dana disimpan
-        </Button>
-      </section>
-
       {accounts && accounts.length > 0 && (
         <Button className="w-full md:w-auto" onClick={() => setUpdating(true)}>
           Perbarui saldo
@@ -87,17 +65,6 @@ export default function SaldoBankPage() {
       )}
 
       <AccountDialog account={account} onClose={() => setAccount(null)} />
-      <NameAmountDialog
-        open={hold !== null}
-        onOpenChange={(o) => !o && setHold(null)}
-        title={editingHold ? 'Ubah dana disimpan' : 'Tambah dana disimpan'}
-        nameLabel="Keterangan"
-        initial={editingHold && { name: editingHold.label, amount: editingHold.amount }}
-        onSave={(v) =>
-          saveBankHold(month, { id: editingHold?.id, label: v.name, amount: v.amount })
-        }
-        onDelete={editingHold ? () => removeRow('bank_holds', editingHold.id) : undefined}
-      />
       {accounts && (
         <BalancesDialog open={updating} onOpenChange={setUpdating} accounts={accounts} />
       )}
@@ -165,11 +132,11 @@ function AccountForm({ account, onClose }: { account: BankAccount | null; onClos
         </div>
         <div className="space-y-2">
           <Label htmlFor="rek-saldo">Saldo</Label>
-          <AmountInput id="rek-saldo" value={balance} onValueChange={setBalance} />
+          <AmountInput id="rek-saldo" decimals={2} value={balance} onValueChange={setBalance} />
         </div>
         <div className="space-y-2">
           <Label htmlFor="rek-admin">Biaya admin per bulan</Label>
-          <AmountInput id="rek-admin" value={fee} onValueChange={setFee} />
+          <AmountInput id="rek-admin" decimals={2} value={fee} onValueChange={setFee} />
         </div>
         <div className="grid grid-cols-2 gap-3">
           {account ? (
@@ -236,6 +203,7 @@ function BalancesForm({ accounts, onClose }: { accounts: BankAccount[]; onClose:
             <Label htmlFor={`saldo-${a.id}`}>{a.name}</Label>
             <AmountInput
               id={`saldo-${a.id}`}
+              decimals={2}
               value={values[a.id] ?? 0}
               onValueChange={(v) => setValues((s) => ({ ...s, [a.id]: v }))}
             />

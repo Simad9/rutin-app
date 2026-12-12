@@ -1,5 +1,6 @@
 import { saveRow, softDelete } from '@/core/db'
 import { monthKey } from '@/core/lib/format'
+import { whenInitialSync } from '@/core/sync/sync'
 import {
   bankAccounts,
   bankHolds,
@@ -32,6 +33,8 @@ export function ensureMonth(month: string): Promise<BudgetMonth> {
 }
 
 async function createMonthIfMissing(month: string): Promise<BudgetMonth> {
+  // Tarik data server dulu: bulan ini mungkin sudah dibuat di sesi sebelumnya.
+  await whenInitialSync()
   const existing = await budgetMonths().where('month').equals(month).first()
   if (existing) return existing
   const previous = (
@@ -132,8 +135,8 @@ async function reconcileItems(entry: JournalEntry, text: string): Promise<void> 
   }
 }
 
-async function learnKeyword(sourceText: string, categoryId: string): Promise<void> {
-  const keyword = keywordFrom(sourceText)
+async function learnKeyword(raw: string, categoryId: string): Promise<void> {
+  const keyword = raw.trim().toLowerCase().replace(/\s+/g, ' ')
   if (!keyword) return
   const all = await categories().toArray()
   for (const c of all) {
@@ -154,6 +157,7 @@ export interface ChipInput {
   categoryId: string | null
   amount: number
   pos: PosOverride
+  keyword?: string
 }
 
 function overrideFor(pos: PosOverride, category: Category | undefined): PosOverride | null {
@@ -173,10 +177,16 @@ export async function updateChip(group: ChipGroup, input: ChipInput): Promise<vo
       pos_override,
       amount,
     })
-    if (input.categoryId && input.categoryId !== item.category_id && item.source_text) {
-      await learnKeyword(item.source_text, input.categoryId)
+    if (
+      !input.keyword &&
+      input.categoryId &&
+      input.categoryId !== item.category_id &&
+      item.source_text
+    ) {
+      await learnKeyword(keywordFrom(item.source_text), input.categoryId)
     }
   }
+  if (input.keyword && input.categoryId) await learnKeyword(input.keyword, input.categoryId)
 }
 
 export async function addChip(date: string, input: ChipInput): Promise<void> {
@@ -189,10 +199,18 @@ export async function addChip(date: string, input: ChipInput): Promise<void> {
     amount: input.amount,
     source_text: '',
   })
+  if (input.keyword && input.categoryId) await learnKeyword(input.keyword, input.categoryId)
 }
 
 export async function deleteChip(group: ChipGroup): Promise<void> {
   for (const item of group.items) await softDelete('expense_items', item.id)
+}
+
+export async function setItemExcluded(item: ExpenseItem, excluded: boolean): Promise<void> {
+  await saveRow<ExpenseItem>('expense_items', {
+    ...item,
+    pos_override: excluded ? 'excluded' : null,
+  })
 }
 
 export async function saveBudget(budget: BudgetMonth, patch: Partial<BudgetMonth>): Promise<void> {
@@ -233,9 +251,9 @@ export async function saveBankHold(
 
 export async function saveCategory(
   row: Pick<Category, 'name' | 'pos' | 'is_daily_meal' | 'keywords'> & { id?: string },
-): Promise<void> {
+): Promise<Category> {
   const existing = row.id ? await categories().get(row.id) : undefined
-  await saveRow<Category>('categories', { ...existing, ...row })
+  return saveRow<Category>('categories', { ...existing, ...row })
 }
 
 export function removeRow(

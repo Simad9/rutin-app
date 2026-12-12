@@ -1,5 +1,6 @@
-import { Archive, Check, Pencil, AlertTriangle } from 'lucide-react'
+import { Archive, ChevronRight, Check, Pencil, AlertTriangle } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { SectionTitle } from '@/components/molecules/SectionTitle'
 import { ModulePageLayout } from '@/components/templates/ModulePageLayout'
 import { Button } from '@/components/ui/button'
@@ -7,23 +8,25 @@ import { Card, IconBox } from '@/components/ui/card'
 import { formatRupiah, todayKey } from '@/core/lib/format'
 import { cn } from '@/core/lib/utils'
 import { AturPembagianDialog } from '../components/AturPembagianDialog'
+import { ItemsDialog } from '../components/ItemsDialog'
 import { BankCard } from '../components/BankCard'
 import { MealGrid } from '../components/MealGrid'
 import { PosCard } from '../components/PosCard'
 import { POS_ORDER } from '../lib/budget'
-import { monthLabel } from '../lib/dates'
+import { MonthSwitcher } from '../components/MonthSwitcher'
 import { useBankSummary, useMonthSummary, useSelectedMonth } from '../lib/hooks'
 
 export default function PembagianPage() {
   const month = useSelectedMonth()
-  const { budget, summary } = useMonthSummary(month)
+  const { budget, summary, entries, categories } = useMonthSummary(month)
+  const [showExcluded, setShowExcluded] = useState(false)
   const bank = useBankSummary(month)
   const [open, setOpen] = useState(false)
   const pctOk = summary ? Math.abs(summary.totalPct - 100) < 0.001 : true
 
   return (
     <ModulePageLayout
-      eyebrow={<span className="capitalize">{monthLabel(month)}</span>}
+      eyebrow={<MonthSwitcher month={month} path="/keuangan/pembagian" />}
       title="Pembagian"
       actions={
         budget && (
@@ -89,7 +92,27 @@ export default function PembagianPage() {
                 to={`/keuangan/pembagian/${p.toLowerCase()}?bulan=${month}`}
               />
             ))}
-            <PosCard data={summary.pos.overload} />
+          <button
+            type="button"
+            className="block w-full rounded-md text-left"
+            onClick={() => setShowExcluded(true)}
+          >
+            <Card className="flex items-center gap-3 p-4 hover:bg-muted/40">
+              <IconBox>
+                <Archive />
+              </IconBox>
+              <div className="min-w-0 flex-1">
+                <p>Tidak dihitung</p>
+                <p className="text-sm text-muted-foreground">
+                  Demi kewarasan, tidak masuk bulanan · {summary.excludedItems.length} item
+                </p>
+              </div>
+              <span className="tabular text-sm font-medium">
+                {formatRupiah(summary.excluded)}
+              </span>
+              <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
+            </Card>
+          </button>
           </div>
         </section>
       )}
@@ -101,23 +124,29 @@ export default function PembagianPage() {
             <MealGrid month={month} meals={summary.mealsPerDay} today={todayKey()} />
           </section>
           <section className="space-y-3">
-            <p className="text-xs text-muted-foreground md:pt-1">
-              Jika pos {summary.pos.B.pct}% sudah penuh, kelebihannya otomatis masuk ke Overload.
-            </p>
-            <Card className="flex items-center gap-3 p-4">
-              <IconBox>
-                <Archive />
-              </IconBox>
-              <div className="min-w-0 flex-1">
-                <p>Tidak dihitung</p>
-                <p className="text-sm text-muted-foreground">Demi kewarasan, tidak masuk bulanan</p>
-              </div>
-              <span className="tabular text-sm font-medium">{formatRupiah(summary.excluded)}</span>
-            </Card>
+            <Link
+              to={`/keuangan/jurnal?bulan=${month}`}
+              className="inline-flex min-h-11 items-center text-sm text-primary hover:underline"
+            >
+              Lihat jurnal bulan ini
+            </Link>
           </section>
         </div>
       )}
 
+      {summary && entries && categories && (
+        <ItemsDialog
+          open={showExcluded}
+          onOpenChange={setShowExcluded}
+          title="Tidak dihitung"
+          description="Pindahkan pengeluaran ke sini dari halaman pos: ketuk kategorinya, lalu “Tidak dihitung”. Ketuk “Hitung lagi” untuk mengembalikannya."
+          empty="Belum ada pengeluaran yang dipisah."
+          excluded
+          items={summary.excludedItems}
+          entries={entries}
+          categories={categories}
+        />
+      )}
       {budget && <AturPembagianDialog open={open} onOpenChange={setOpen} budget={budget} />}
     </ModulePageLayout>
   )

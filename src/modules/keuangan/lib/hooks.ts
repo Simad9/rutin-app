@@ -100,17 +100,15 @@ export function useBankHolds(month: string) {
 }
 
 export function useBankSummary(month: string) {
-  const budget = useBudgetMonth(month)
   const accounts = useBankAccounts()
   const holds = useBankHolds(month)
-  const payments = usePlannedPayments(month)
   return useMemo(() => {
-    if (!budget || !accounts || !holds || !payments) return undefined
-    const total = accounts.reduce((s, a) => s + a.balance, 0)
-    const held = holds.reduce((s, h) => s + h.amount, 0)
-    const planned = payments.reduce((s, p) => s + p.amount, 0)
-    return summarizeBank(total, held, budget.total_budget, planned)
-  }, [budget, accounts, holds, payments])
+    if (!accounts || !holds) return undefined
+    return summarizeBank(
+      accounts.map((a) => a.balance),
+      holds.map((h) => h.amount),
+    )
+  }, [accounts, holds])
 }
 
 export function useBudgetMonths() {

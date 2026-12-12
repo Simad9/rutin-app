@@ -5,21 +5,23 @@ import { NameAmountDialog } from '@/components/organisms/NameAmountDialog'
 import { ModulePageLayout } from '@/components/templates/ModulePageLayout'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { formatRupiah } from '@/core/lib/format'
+import { formatRupiah, formatRupiahCents } from '@/core/lib/format'
 import { cn } from '@/core/lib/utils'
-import type { PlannedPayment } from '../db'
-import { removeRow, savePlannedPayment } from '../lib/actions'
-import { monthLabel } from '../lib/dates'
-import { useBankSummary, useBudgetMonth, usePlannedPayments, useSelectedMonth } from '../lib/hooks'
+import type { BankHold, PlannedPayment } from '../db'
+import { removeRow, saveBankHold, savePlannedPayment } from '../lib/actions'
+import { MonthSwitcher } from '../components/MonthSwitcher'
+import { useBankHolds, useBankSummary, usePlannedPayments, useSelectedMonth } from '../lib/hooks'
 
 export default function RencanaPage() {
   const month = useSelectedMonth()
-  const budget = useBudgetMonth(month)
   const payments = usePlannedPayments(month)
+  const holds = useBankHolds(month)
   const bank = useBankSummary(month)
   const [editing, setEditing] = useState<PlannedPayment | null>(null)
   const [open, setOpen] = useState(false)
+  const [hold, setHold] = useState<BankHold | 'baru' | null>(null)
   const total = payments?.reduce((s, p) => s + p.amount, 0) ?? 0
+  const editingHold = hold === 'baru' ? null : hold
 
   const openWith = (row: PlannedPayment | null) => {
     setEditing(row)
@@ -28,36 +30,44 @@ export default function RencanaPage() {
 
   return (
     <ModulePageLayout
-      eyebrow={<span className="capitalize">{monthLabel(month)}</span>}
+      eyebrow={<MonthSwitcher month={month} path="/keuangan/rencana" />}
       title="Rencana pembayaran"
     >
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
-        {bank && budget && (
-          <Card className="h-fit space-y-2 p-4 xl:order-2">
-            {[
-              ['Total uang di bank', bank.totalMoney],
-              ['− Budget bulanan', budget.total_budget],
-              ['− Rencana pembayaran', bank.planned],
-            ].map(([label, value]) => (
-              <div
-                key={label}
-                className="tabular flex justify-between text-sm text-muted-foreground"
-              >
-                <span>{label}</span>
-                <span className="text-foreground">{formatRupiah(Number(value))}</span>
+        <section className="h-fit space-y-3 xl:order-2">
+          <SectionTitle>Dana disimpan</SectionTitle>
+          {bank && holds && (
+            <Card className="space-y-2 p-4">
+              <div className="tabular flex justify-between text-sm text-muted-foreground">
+                <span>Total uang di bank</span>
+                <span className="text-foreground">{formatRupiahCents(bank.totalMoney)}</span>
               </div>
-            ))}
-            <div className="tabular flex justify-between border-t pt-3 font-semibold">
-              <span>Potong uang</span>
-              <span className={cn('text-lg', bank.cut < 0 ? 'text-warning' : 'text-primary')}>
-                {formatRupiah(bank.cut)}
-              </span>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Boleh minus, karena sebagian uang disimpan di dana lain.
-            </p>
-          </Card>
-        )}
+              {holds.map((h) => (
+                <button
+                  key={h.id}
+                  type="button"
+                  onClick={() => setHold(h)}
+                  className="tabular flex w-full justify-between rounded-sm text-left text-sm text-muted-foreground hover:text-foreground"
+                >
+                  <span>− {h.label}</span>
+                  <span className="text-foreground">{formatRupiahCents(h.amount)}</span>
+                </button>
+              ))}
+              <div className="tabular flex justify-between border-t pt-3 font-semibold">
+                <span>Uang save tinggal</span>
+                <span className={cn('text-lg', bank.saved < 0 ? 'text-warning' : 'text-primary')}>
+                  {formatRupiahCents(bank.saved)}
+                </span>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Uang bank tidak dipotong budget. Hanya dikurangi dana yang disimpan bulan ini.
+              </p>
+            </Card>
+          )}
+          <Button variant="ghost" className="w-full justify-start" onClick={() => setHold('baru')}>
+            + Tambah dana disimpan
+          </Button>
+        </section>
 
         <section className="space-y-3 xl:order-1">
           <SectionTitle aside={`Total ${formatRupiah(total)}`}>Daftar bulan ini</SectionTitle>
@@ -91,6 +101,17 @@ export default function RencanaPage() {
         initial={editing && { name: editing.name, amount: editing.amount }}
         onSave={(v) => savePlannedPayment(month, { id: editing?.id, ...v })}
         onDelete={editing ? () => removeRow('planned_payments', editing.id) : undefined}
+      />
+      <NameAmountDialog
+        open={hold !== null}
+        onOpenChange={(o) => !o && setHold(null)}
+        title={editingHold ? 'Ubah dana disimpan' : 'Tambah dana disimpan'}
+        nameLabel="Keterangan"
+        initial={editingHold && { name: editingHold.label, amount: editingHold.amount }}
+        onSave={(v) =>
+          saveBankHold(month, { id: editingHold?.id, label: v.name, amount: v.amount })
+        }
+        onDelete={editingHold ? () => removeRow('bank_holds', editingHold.id) : undefined}
       />
     </ModulePageLayout>
   )
