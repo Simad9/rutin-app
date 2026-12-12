@@ -1,7 +1,7 @@
 import { ModulePageLayout } from '@/components/templates/ModulePageLayout'
 import { formatRupiah } from '@/core/lib/format'
 import { DayList } from '../components/DayList'
-import { monthLabel } from '../lib/dates'
+import { MonthSwitcher } from '../components/MonthSwitcher'
 import { useMonthSummary, useSelectedMonth } from '../lib/hooks'
 
 export default function DaftarJurnalPage() {
@@ -9,7 +9,7 @@ export default function DaftarJurnalPage() {
   const { entries, items, categories, summary } = useMonthSummary(month)
   return (
     <ModulePageLayout
-      title={<span className="capitalize">{monthLabel(month)}</span>}
+      title={<MonthSwitcher month={month} path="/keuangan/jurnal" />}
       back="/keuangan"
       className="max-w-2xl"
     >
@@ -19,7 +19,7 @@ export default function DaftarJurnalPage() {
         </p>
       )}
       {entries && items && categories && (
-        <DayList entries={entries} items={items} categories={categories} />
+        <DayList month={month} entries={entries} items={items} categories={categories} />
       )}
     </ModulePageLayout>
   )

@@ -37,6 +37,10 @@ export function previousMonth(month: string): string {
   return format(addMonths(parseISO(`${month}-01`), -1), 'yyyy-MM')
 }
 
+export function nextMonth(month: string): string {
+  return format(addMonths(parseISO(`${month}-01`), 1), 'yyyy-MM')
+}
+
 export function isMonthKey(value: string | null): value is string {
   return !!value && /^\d{4}-\d{2}$/.test(value)
 }
