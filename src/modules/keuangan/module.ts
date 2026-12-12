@@ -1,4 +1,13 @@
-import { Archive, Landmark, ListChecks, PencilLine, PieChart, Tag, Wallet } from 'lucide-react'
+import {
+  Archive,
+  FileInput,
+  Landmark,
+  ListChecks,
+  PencilLine,
+  PieChart,
+  Tag,
+  Wallet,
+} from 'lucide-react'
 import { defineModule } from '@/core/module'
 import { keuanganTables, type KeuanganTable } from './db'
 import { startKeuangan } from './lib/actions'
@@ -34,6 +43,13 @@ export default defineModule({
       description: 'Bulan-bulan sebelumnya',
       icon: Archive,
       lazy: async () => ({ Component: (await import('./pages/ArsipPage')).default }),
+    },
+    {
+      path: 'impor',
+      label: 'Impor data lama',
+      description: 'Dari Google Docs dan Kalkulator Tabungan',
+      icon: FileInput,
+      lazy: async () => ({ Component: (await import('./pages/ImporPage')).default }),
     },
   ],
   onStart: startKeuangan,
