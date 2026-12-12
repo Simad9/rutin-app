@@ -63,3 +63,6 @@ desktop.ini
 
 # --- Deploy ---
 .vercel
+
+# --- graphify: graph kode lokal (dibuat ulang dengan `graphify update .`) ---
+graphify-out/

@@ -1,16 +1,22 @@
 import type { ReactNode } from 'react'
-import { SyncStatusBadge } from '@/components/molecules/SyncStatusBadge'
 import { BottomNav, type NavItem } from '@/components/organisms/BottomNav'
+import { SideNav } from '@/components/organisms/SideNav'
 
-/** Kerangka seluruh app: header kecil, konten, navigasi bawah. */
-export function AppShell({ nav, children }: { nav: NavItem[]; children: ReactNode }) {
+export function AppShell({
+  nav,
+  tagline,
+  children,
+}: {
+  nav: NavItem[]
+  tagline: string
+  children: ReactNode
+}) {
   return (
-    <div className="min-h-svh pb-20">
-      <header className="mx-auto flex max-w-lg items-center justify-between px-4 py-3">
-        <span className="font-semibold">Rutin</span>
-        <SyncStatusBadge />
-      </header>
-      <main className="mx-auto max-w-lg px-4">{children}</main>
+    <div className="min-h-svh">
+      <SideNav items={nav} tagline={tagline} />
+      <main className="px-4 pt-4 pb-28 md:ml-[74px] md:px-6 md:pt-8 md:pb-10 xl:ml-60 xl:px-8">
+        {children}
+      </main>
       <BottomNav items={nav} />
     </div>
   )

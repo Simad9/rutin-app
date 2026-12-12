@@ -17,14 +17,42 @@ export async function buildBackup(): Promise<BackupFile> {
   return { app: 'rutin', version: DB_VERSION, exported_at: new Date().toISOString(), tables }
 }
 
-export async function exportJson() {
-  const backup = await buildBackup()
-  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' })
+function download(content: string, type: string, filename: string) {
   const a = document.createElement('a')
-  a.href = URL.createObjectURL(blob)
-  a.download = `rutin-backup-${backup.exported_at.slice(0, 10)}.json`
+  a.href = URL.createObjectURL(new Blob([content], { type }))
+  a.download = filename
   a.click()
   URL.revokeObjectURL(a.href)
 }
 
-// TODO: importJson (validasi dengan zod, bulkPut + outbox) dan ekspor CSV.
+export async function exportJson() {
+  const backup = await buildBackup()
+  download(
+    JSON.stringify(backup, null, 2),
+    'application/json',
+    `rutin-backup-${backup.exported_at.slice(0, 10)}.json`,
+  )
+}
+
+function csvCell(value: unknown): string {
+  const text = typeof value === 'string' ? value : JSON.stringify(value ?? '')
+  return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text
+}
+
+export async function exportCsv() {
+  const backup = await buildBackup()
+  const lines = ['table,id,updated_at,deleted,data']
+  for (const [table, rows] of Object.entries(backup.tables)) {
+    for (const row of rows as Record<string, unknown>[]) {
+      const { id, updated_at, deleted, ...data } = row
+      lines.push([table, id, updated_at, deleted, data].map(csvCell).join(','))
+    }
+  }
+  download(
+    `\ufeff${lines.join('\r\n')}`,
+    'text/csv',
+    `rutin-backup-${backup.exported_at.slice(0, 10)}.csv`,
+  )
+}
+
+// TODO: importJson (validasi dengan zod, bulkPut + outbox).

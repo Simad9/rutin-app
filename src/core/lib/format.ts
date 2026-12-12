@@ -23,3 +23,12 @@ export function todayKey(now: Date = new Date()): string {
 export function monthKey(now: Date = new Date()): string {
   return format(new TZDate(now, APP_TIME_ZONE), 'yyyy-MM')
 }
+
+/** ISO string -> "12 Des 2026 11:08" di Asia/Jakarta. */
+export function formatDateTime(iso: string): string {
+  return new TZDate(iso, APP_TIME_ZONE).toLocaleString('id-ID', {
+    timeZone: APP_TIME_ZONE,
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  })
+}

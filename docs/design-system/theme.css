@@ -27,8 +27,9 @@
   --primary-foreground: #FFFFFF;
   --ring: var(--primary);
 }
-:root[data-accent="blue"]   { --primary: #46708F; }
-:root[data-accent="orange"] { --primary: #A85A2E; }
+[data-accent="green"]  { --primary: #4E7A5D; }
+[data-accent="blue"]   { --primary: #46708F; }
+[data-accent="orange"] { --primary: #A85A2E; }
 
 .dark {
   --background: #1A1815;
@@ -51,8 +52,9 @@
   --primary: #8DB89A;
   --primary-foreground: #1A1815;
 }
-.dark[data-accent="blue"]   { --primary: #8FB3D1; }
-.dark[data-accent="orange"] { --primary: #E0A07A; }
+.dark[data-accent="green"],  .dark [data-accent="green"]  { --primary: #8DB89A; }
+.dark[data-accent="blue"],   .dark [data-accent="blue"]   { --primary: #8FB3D1; }
+.dark[data-accent="orange"], .dark [data-accent="orange"] { --primary: #E0A07A; }
 
 @theme inline {
   --font-sans: "Poppins", system-ui, sans-serif;

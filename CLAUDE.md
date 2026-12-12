@@ -106,3 +106,11 @@ Claude memilih skill sendiri berdasarkan permintaan. Ikuti panduan per tahap ini
 - Ubah token di `tokens.json` dulu, lalu samakan `theme.css`.
 - Grafik dan statistik (streak, heatmap): skill `dataviz`.
 - Terapkan desain ke kode dengan komponen shadcn/ui dan token, tanpa warna hardcode.
+
+## graphify
+Repo ini punya knowledge graph kode di `graphify-out/` (tidak di-commit). Pakai graph dulu sebelum membaca file.
+- Sebelum grep, search, atau membaca file sumber: jalankan `graphify query "<pertanyaan>"`. Baca file mentah hanya di baris yang sudah ditunjuk graph. Sertakan aturan ini di prompt subagent yang menjelajah kode.
+- Hubungan dua bagian: `graphify path "<A>" "<B>"`. Penjelasan satu konsep: `graphify explain "<konsep>"`. Dampak perubahan: `graphify affected "<simbol>"`.
+- `graphify-out/GRAPH_REPORT.md` hanya untuk review arsitektur besar.
+- Setelah mengubah kode, jalankan `graphify update .` (AST saja, tanpa biaya API).
+- Jika `graphify-out/` belum ada (clone baru), jalankan `graphify update .` dulu.
