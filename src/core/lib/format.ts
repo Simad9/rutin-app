@@ -9,9 +9,20 @@ const rupiah = new Intl.NumberFormat('id-ID', {
   maximumFractionDigits: 0,
 })
 
+const rupiahCents = new Intl.NumberFormat('id-ID', {
+  style: 'currency',
+  currency: 'IDR',
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+})
+
 /** 32000 -> "Rp 32.000" */
 export function formatRupiah(amount: number): string {
   return rupiah.format(amount).replace(/\u00a0/g, ' ')
+}
+
+export function formatRupiahCents(amount: number): string {
+  return rupiahCents.format(amount).replace(/\u00a0/g, ' ')
 }
 
 /** Tanggal hari ini di Asia/Jakarta, format "yyyy-MM-dd" (kunci jurnal harian). */
