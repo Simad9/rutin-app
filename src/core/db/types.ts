@@ -11,6 +11,8 @@ export interface SyncedRow {
   updated_at: string
   /** Soft delete. Baris tidak dihapus fisik supaya penghapusan ikut tersinkron. */
   deleted: boolean
+  /** Jam server saat baris diterima (diisi trigger). Dipakai untuk tarik data. */
+  server_updated_at?: string
 }
 
 /** Antrian perubahan lokal yang belum dikirim ke server (outbox pattern). */
@@ -26,6 +28,20 @@ export interface OutboxItem {
 export interface MetaItem {
   key: string
   value: unknown
+}
+
+/**
+ * Catatan error lokal. Tidak disinkron dan tidak ikut backup.
+ * Hanya pesan dan stack trace, jangan simpan teks jurnal atau nominal.
+ */
+export interface ErrorLogItem {
+  id?: number
+  /** ISO string. */
+  at: string
+  /** Asal error, misal 'sync', 'window', 'promise'. */
+  source: string
+  message: string
+  stack?: string
 }
 
 /** Skema Dexie: nama tabel -> string index. Kolom pertama = primary key. */

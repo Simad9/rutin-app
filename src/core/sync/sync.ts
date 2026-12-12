@@ -8,10 +8,15 @@
  */
 import { db, syncedTableNames } from '@/core/db'
 import type { SyncedRow } from '@/core/db/types'
+import { logError } from '@/core/errors/errorLog'
+import type { Database } from './database.types'
 import { useSyncStatus } from './status'
 import { supabase } from './supabase'
 
 const SYNC_INTERVAL_MS = 5 * 60 * 1000
+
+/** Mesin sinkron generik: nama tabel datang dari module.ts, jadi di-cast ke nama tabel Supabase. */
+type RemoteTable = keyof Database['public']['Tables']
 let running: Promise<void> | null = null
 
 async function ensureSession(): Promise<string | null> {
@@ -35,7 +40,7 @@ async function push(userId: string) {
       (r): r is SyncedRow => !!r,
     )
     const payload = rows.map((r) => ({ ...r, user_id: r.user_id ?? userId }))
-    const { error } = await supabase!.from(table).upsert(payload)
+    const { error } = await supabase!.from(table as RemoteTable).upsert(payload as never)
     if (error) throw error
     // isi user_id lokal + hapus item outbox hanya setelah server konfirmasi
     await db.transaction('rw', db.table(table), db.outbox, async () => {
@@ -48,13 +53,16 @@ async function push(userId: string) {
 
 async function pull() {
   for (const table of syncedTableNames()) {
-    const metaKey = `lastPulledAt:${table}`
-    const since = ((await db.meta.get(metaKey))?.value as string | undefined) ?? '1970-01-01'
+    const metaKey = `lastPulledServerAt:${table}`
+    const last = (await db.meta.get(metaKey))?.value as string | undefined
+    // Mundur 1 menit: baris yang commit-nya sedikit telat tidak terlewat.
+    // Aman, karena merge di bawah tetap membandingkan updated_at.
+    const since = last ? new Date(Date.parse(last) - 60_000).toISOString() : '1970-01-01'
     const { data, error } = await supabase!
-      .from(table)
+      .from(table as RemoteTable)
       .select('*')
-      .gt('updated_at', since)
-      .order('updated_at')
+      .gt('server_updated_at', since)
+      .order('server_updated_at')
     if (error) throw error
     const remote = (data ?? []) as SyncedRow[]
     if (remote.length === 0) continue
@@ -63,7 +71,7 @@ async function pull() {
       const local = await db.table<SyncedRow, string>(table).bulkGet(remote.map((r) => r.id))
       const newer = remote.filter((r, i) => !local[i] || local[i]!.updated_at <= r.updated_at)
       await db.table(table).bulkPut(newer)
-      await db.meta.put({ key: metaKey, value: remote.at(-1)!.updated_at })
+      await db.meta.put({ key: metaKey, value: remote.at(-1)!.server_updated_at })
     })
   }
 }
@@ -85,6 +93,7 @@ export function syncNow(): Promise<void> {
       await pull()
       set({ status: 'synced', lastSyncedAt: new Date().toISOString() })
     } catch (e) {
+      void logError('sync', e)
       set({ status: 'error', error: e instanceof Error ? e.message : String(e) })
     }
   })().finally(() => {

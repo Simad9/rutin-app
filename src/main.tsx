@@ -4,9 +4,11 @@ import { RouterProvider } from 'react-router/dom'
 import { registerSW } from 'virtual:pwa-register'
 import { router } from '@/app/router'
 import { initAppDatabase } from '@/app/db'
+import { installErrorHandlers } from '@/core/errors/errorLog'
 import { startSyncLoop } from '@/core/sync/sync'
 import './index.css'
 
+installErrorHandlers()
 initAppDatabase()
 startSyncLoop()
 registerSW({ immediate: true })

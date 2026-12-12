@@ -70,7 +70,7 @@ Gratis lewat Notion API (internal integration).
 
 ## Deploy dan biaya (cek Desember 2026)
 - **Frontend:** Vercel Hobby. Push ke GitHub, otomatis build `bun run build` dan publish folder `dist/`. Hobby hanya untuk pemakaian non-komersial: saat Rutin jadi SaaS berbayar, pindah ke Vercel Pro, VPS, atau Cloudflare Pages.
-- **Backend:** Supabase Cloud (project di region Singapore). Edge Functions di-deploy dengan `supabase functions deploy`, migrasi dengan `supabase db push`.
+- **Backend:** Supabase Cloud (project di region Mumbai `ap-south-1`; Singapore tidak tersedia saat project dibuat). Edge Functions di-deploy dengan `supabase functions deploy`, migrasi dengan `supabase db push`.
 - **Batas Supabase Free:** database 500 MB, 5 GB egress, 500.000 Edge Function invocation, 50.000 MAU, 2 project aktif, pause setelah 1 minggu tidak aktif.
 - Perkiraan pemakaian Rutin untuk 1 orang: jauh di bawah semua batas (jurnal teks harian hanya beberapa MB per tahun).
 - Halaman harga Supabase tidak mencantumkan tarif kelebihan untuk paket Free. Biaya baru muncul kalau upgrade ke Pro sendiri.
@@ -114,7 +114,8 @@ Supabase = Postgres biasa, jadi data mudah dipindah.
 ## Log dan trafik (gratis)
 - **Trafik:** Vercel Web Analytics (ada kuota gratis di Hobby). Tanpa cookie, tidak merekam isi data. Log build dan request ada di dashboard Vercel.
 - **Log backend:** Supabase Dashboard > Logs (API, Postgres, Auth, Edge Functions). Retensi paket Free pendek, jadi dipakai untuk debug, bukan arsip.
-- **Error frontend (opsional):** Sentry paket gratis. Wajib `beforeSend` untuk membuang teks jurnal dan nominal sebelum dikirim.
+- **Error frontend:** catatan error lokal di tabel Dexie `error_logs` (`src/core/errors/errorLog.ts`). Menangkap error sinkron dan error yang tidak tertangani (`window.onerror`, `unhandledrejection`). Hanya pesan (maks 300 karakter) dan stack trace, maks 200 catatan terbaru. Tidak disinkron, tidak ikut backup, tidak dikirim ke mana pun. Dilihat di Pengaturan > Catatan error.
+- **Sentry: ditunda** (diputuskan Des 2026). Alasan: pengguna hanya satu orang, data keuangan sebaiknya tidak keluar ke pihak ketiga, dan error saat offline tetap tidak terkirim. Dipertimbangkan lagi kalau app dipakai orang lain. Kalau dipasang: paket gratis, wajib `beforeSend` untuk membuang teks jurnal dan nominal.
 - Aturan: jangan pernah `console.log` / log isi jurnal atau nominal di Edge Function.
 
 ## Keamanan data sensitif

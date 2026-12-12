@@ -1,19 +1,20 @@
 import Dexie from 'dexie'
 import type { ModuleManifest } from '@/core/module'
 import type { AppSettings } from '@/core/settings/types'
-import type { MetaItem, OutboxItem, TableSchema } from './types'
+import type { ErrorLogItem, MetaItem, OutboxItem, TableSchema } from './types'
 
 /**
  * Naikkan setiap kali skema tabel mana pun (core atau modul) berubah.
  * Dexie butuh nomor versi baru untuk menambah tabel/index.
  */
-export const DB_VERSION = 1
+export const DB_VERSION = 2
 
 /** Tabel bersama milik core. */
 export const coreTables = {
   settings: 'id, updated_at',
   outbox: '++seq, table, row_id',
   meta: 'key',
+  error_logs: '++id',
 } satisfies TableSchema
 
 /** Tabel core yang ikut sinkron ke Supabase. */
@@ -23,6 +24,7 @@ class RutinDB extends Dexie {
   settings!: Dexie.Table<AppSettings, string>
   outbox!: Dexie.Table<OutboxItem, number>
   meta!: Dexie.Table<MetaItem, string>
+  error_logs!: Dexie.Table<ErrorLogItem, number>
 
   constructor() {
     super('rutin')
