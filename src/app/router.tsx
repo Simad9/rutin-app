@@ -44,6 +44,10 @@ export const router = createBrowserRouter([
             lazy: async () => ({ Component: (await import('@/core/settings/TautanPage')).default }),
           },
           {
+            path: 'pasang',
+            lazy: async () => ({ Component: (await import('@/core/pwa/PasangPage')).default }),
+          },
+          {
             path: 'akun',
             lazy: async () => ({ Component: (await import('@/core/settings/AkunPage')).default }),
           },

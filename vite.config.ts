@@ -15,23 +15,37 @@ export default defineConfig({
     react(),
     tailwindcss(),
     VitePWA({
-      registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg'],
+      // prompt: versi baru menunggu pengguna klik "Muat ulang" supaya isian yang
+      // sedang diketik tidak hilang karena reload otomatis (lihat src/core/pwa).
+      registerType: 'prompt',
+      includeAssets: ['favicon.svg', 'favicon-32x32.png', 'apple-touch-icon-180x180.png'],
       manifest: {
         name: 'Rutin',
         short_name: 'Rutin',
         description: 'Jurnal kebiasaan harian, dimulai dari jurnal pengeluaran.',
         lang: 'id',
+        id: '/',
         start_url: '/',
+        scope: '/',
         display: 'standalone',
+        categories: ['productivity', 'finance', 'lifestyle'],
         background_color: '#1A1815',
         theme_color: '#1A1815',
-        // TODO: tambah ikon PNG 192x192 dan 512x512 (wajib untuk install di Android/iOS)
-        icons: [{ src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml' }],
+        icons: [
+          { src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' },
+          { src: '/pwa-512x512.png', sizes: '512x512', type: 'image/png' },
+          {
+            src: '/maskable-icon-512x512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable',
+          },
+        ],
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         navigateFallback: '/index.html',
+        cleanupOutdatedCaches: true,
       },
     }),
   ],
