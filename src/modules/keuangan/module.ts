@@ -20,13 +20,13 @@ export default defineModule({
   nav: [
     { path: '', label: 'Jurnal', icon: PencilLine },
     { path: 'pembagian', label: 'Pembagian', icon: PieChart },
-    { path: 'rencana', label: 'Rencana', icon: ListChecks },
+    { path: 'rencana', label: 'Estimasi', icon: ListChecks },
   ],
   more: [
     {
       path: 'saldo-bank',
       label: 'Saldo bank',
-      description: 'Rekening dan dana disimpan',
+      description: 'Rekening dan uang psikologi',
       icon: Landmark,
       lazy: async () => ({ Component: (await import('./pages/SaldoBankPage')).default }),
     },

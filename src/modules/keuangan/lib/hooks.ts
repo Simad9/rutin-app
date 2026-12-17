@@ -92,20 +92,20 @@ export function useBankAccounts() {
   )
 }
 
-export function useBankHolds(month: string) {
+export function useBankHolds() {
   return useLiveQuery(
-    async () => alive(await bankHolds().where('month').equals(month).toArray()),
-    [month],
+    async () => alive(await bankHolds().toArray()).sort((a, b) => a.amount - b.amount),
+    [],
   )
 }
 
-export function useBankSummary(month: string) {
+export function useBankSummary() {
   const accounts = useBankAccounts()
-  const holds = useBankHolds(month)
+  const holds = useBankHolds()
   return useMemo(() => {
     if (!accounts || !holds) return undefined
     return summarizeBank(
-      accounts.map((a) => a.balance),
+      accounts,
       holds.map((h) => h.amount),
     )
   }, [accounts, holds])

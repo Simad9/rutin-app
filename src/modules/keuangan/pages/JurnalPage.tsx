@@ -26,7 +26,7 @@ function JurnalView({ date, isToday }: { date: string; isToday: boolean }) {
   const month = monthOf(date)
   const entry = useEntry(date)
   const { budget, entries, items, categories, summary } = useMonthSummary(month)
-  const bank = useBankSummary(month)
+  const bank = useBankSummary()
 
   return (
     <div className="mx-auto grid w-full max-w-7xl gap-6 xl:h-[calc(100svh-4.5rem)] xl:grid-cols-[300px_minmax(0,1fr)_340px] xl:grid-rows-[minmax(0,1fr)] xl:gap-8">

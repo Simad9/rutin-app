@@ -241,12 +241,10 @@ export async function updateBalances(balances: Record<string, number>): Promise<
   }
 }
 
-export async function saveBankHold(
-  month: string,
-  row: Pick<BankHold, 'label' | 'amount'> & { id?: string },
-): Promise<void> {
+export async function saveBankHold(row: Pick<BankHold, 'amount'> & { id?: string }): Promise<void> {
   const existing = row.id ? await bankHolds().get(row.id) : undefined
-  await saveRow<BankHold>('bank_holds', { ...existing, month, ...row })
+  // Uang psikologi cukup nominal; kolom label tetap diisi karena NOT NULL di Supabase.
+  await saveRow<BankHold>('bank_holds', { month: monthKey(), label: '', ...existing, ...row })
 }
 
 export async function saveCategory(

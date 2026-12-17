@@ -20,7 +20,7 @@ export default function PembagianPage() {
   const month = useSelectedMonth()
   const { budget, summary, entries, categories } = useMonthSummary(month)
   const [showExcluded, setShowExcluded] = useState(false)
-  const bank = useBankSummary(month)
+  const bank = useBankSummary()
   const [open, setOpen] = useState(false)
   const pctOk = summary ? Math.abs(summary.totalPct - 100) < 0.001 : true
 

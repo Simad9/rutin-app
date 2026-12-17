@@ -191,16 +191,36 @@ export function entryTotal(items: ExpenseItem[], categories: Category[]): number
     .reduce((sum, g) => sum + g.amount, 0)
 }
 
+export interface PsychReserve {
+  amount: number
+  /** Sisa uang setelah biaya admin dikurangi nominal uang psikologi ini. */
+  remaining: number
+}
+
 export interface BankSummary {
   totalMoney: number
-  holds: number
-  saved: number
+  adminFees: number
+  /** Total uang setelah dipotong biaya admin semua rekening. */
+  afterAdmin: number
+  /** Satu permisalan per nominal uang psikologi, dihitung terpisah (tidak dijumlah). */
+  reserves: PsychReserve[]
 }
 
 export const roundCents = (value: number) => Math.round(value * 100) / 100
 
-export function summarizeBank(balances: number[], holds: number[]): BankSummary {
-  const totalMoney = roundCents(balances.reduce((s, v) => s + v, 0))
-  const held = roundCents(holds.reduce((s, v) => s + v, 0))
-  return { totalMoney, holds: held, saved: roundCents(totalMoney - held) }
+export function summarizeBank(
+  accounts: { balance: number; monthly_admin_fee: number }[],
+  reserves: number[],
+): BankSummary {
+  const totalMoney = roundCents(accounts.reduce((s, a) => s + a.balance, 0))
+  const adminFees = roundCents(accounts.reduce((s, a) => s + a.monthly_admin_fee, 0))
+  const afterAdmin = roundCents(totalMoney - adminFees)
+  return {
+    totalMoney,
+    adminFees,
+    afterAdmin,
+    reserves: [...reserves]
+      .sort((a, b) => a - b)
+      .map((amount) => ({ amount, remaining: roundCents(afterAdmin - amount) })),
+  }
 }

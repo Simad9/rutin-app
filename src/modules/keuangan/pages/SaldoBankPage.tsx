@@ -1,41 +1,47 @@
-import { Landmark } from 'lucide-react'
+import { Landmark, ShieldCheck } from 'lucide-react'
 import { useState } from 'react'
 import { AmountInput } from '@/components/molecules/AmountInput'
 import { ListGroup, ListRow } from '@/components/molecules/ListRow'
 import { SectionTitle } from '@/components/molecules/SectionTitle'
+import { NameAmountDialog } from '@/components/organisms/NameAmountDialog'
 import { ModulePageLayout } from '@/components/templates/ModulePageLayout'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Link } from 'react-router'
 import { formatRupiahCents } from '@/core/lib/format'
-import type { BankAccount } from '../db'
-import { removeRow, saveBankAccount, updateBalances } from '../lib/actions'
-import { summarizeBank } from '../lib/budget'
-import { useBankAccounts } from '../lib/hooks'
+import type { BankAccount, BankHold } from '../db'
+import { MinusEquation } from '../components/BankCard'
+import { removeRow, saveBankAccount, saveBankHold, updateBalances } from '../lib/actions'
+import { useBankAccounts, useBankHolds, useBankSummary } from '../lib/hooks'
 
 export default function SaldoBankPage() {
   const accounts = useBankAccounts()
+  const holds = useBankHolds()
+  const bank = useBankSummary()
   const [account, setAccount] = useState<BankAccount | 'baru' | null>(null)
+  const [hold, setHold] = useState<BankHold | 'baru' | null>(null)
   const [updating, setUpdating] = useState(false)
-  const total = summarizeBank(accounts?.map((a) => a.balance) ?? [], []).totalMoney
+  const editingHold = hold === 'baru' ? null : hold
 
   return (
     <ModulePageLayout title="Saldo bank" back="/lainnya" backMobileOnly className="max-w-xl">
-      <Card className="space-y-1 p-4">
-        <p className="text-sm text-muted-foreground">Total uang</p>
-        <p className="tabular text-3xl font-semibold">{formatRupiahCents(total)}</p>
-        <p className="text-xs text-muted-foreground">
-          Diisi manual dari m-banking. Tidak dipotong budget dan tidak di-reset tiap bulan. Dana
-          disimpan diatur di{' '}
-          <Link to="/keuangan/rencana" className="text-primary underline-offset-4 hover:underline">
-            Rencana
-          </Link>
-          .
-        </p>
-      </Card>
+      {bank && (
+        <Card className="space-y-2 p-4">
+          <p className="text-sm text-muted-foreground">Total uang</p>
+          <p className="tabular text-3xl font-semibold">{formatRupiahCents(bank.totalMoney)}</p>
+          {bank.adminFees > 0 && (
+            <div className="space-y-1 border-t pt-2">
+              <p className="text-xs text-muted-foreground">Dikurangi admin</p>
+              <MinusEquation from={bank.totalMoney} minus={bank.adminFees} />
+            </div>
+          )}
+          <p className="text-xs text-muted-foreground">
+            Diisi manual dari m-banking. Tidak dipotong budget dan tidak di-reset tiap bulan.
+          </p>
+        </Card>
+      )}
 
       <section className="space-y-3">
         <SectionTitle>Rekening</SectionTitle>
@@ -64,6 +70,43 @@ export default function SaldoBankPage() {
         </Button>
       )}
 
+      <section className="space-y-3">
+        <SectionTitle>Uang psikologi</SectionTitle>
+        <p className="text-xs text-muted-foreground">
+          Nominal yang ingin tetap tersimpan di bank. Tiap nominal dihitung sebagai permisalan
+          terpisah, tidak dijumlah.
+        </p>
+        {holds && holds.length > 0 && (
+          <ListGroup>
+            {holds.map((h) => (
+              <ListRow
+                key={h.id}
+                icon={ShieldCheck}
+                title={formatRupiahCents(h.amount)}
+                description={
+                  bank && (
+                    <MinusEquation from={bank.afterAdmin} minus={h.amount} className="text-xs" />
+                  )
+                }
+                onClick={() => setHold(h)}
+              />
+            ))}
+          </ListGroup>
+        )}
+        <Button variant="ghost" className="w-full justify-start" onClick={() => setHold('baru')}>
+          + Tambah uang psikologi
+        </Button>
+      </section>
+
+      <NameAmountDialog
+        open={hold !== null}
+        onOpenChange={(o) => !o && setHold(null)}
+        title={editingHold ? 'Ubah uang psikologi' : 'Tambah uang psikologi'}
+        hideName
+        initial={editingHold && { name: '', amount: editingHold.amount }}
+        onSave={(v) => saveBankHold({ id: editingHold?.id, amount: v.amount })}
+        onDelete={editingHold ? () => removeRow('bank_holds', editingHold.id) : undefined}
+      />
       <AccountDialog account={account} onClose={() => setAccount(null)} />
       {accounts && (
         <BalancesDialog open={updating} onOpenChange={setUpdating} accounts={accounts} />

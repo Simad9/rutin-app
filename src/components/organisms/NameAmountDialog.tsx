@@ -22,6 +22,8 @@ interface Props {
   title: string
   nameLabel?: string
   amountLabel?: string
+  /** Sembunyikan kolom nama (hanya nominal). */
+  hideName?: boolean
   initial: NameAmountValue | null
   onSave: (value: NameAmountValue) => Promise<void>
   onDelete?: () => Promise<void>
@@ -40,6 +42,7 @@ function Form({
   title,
   nameLabel = 'Nama',
   amountLabel = 'Nominal',
+  hideName = false,
   initial,
   onSave,
   onDelete,
@@ -70,15 +73,17 @@ function Form({
           void run(() => onSave({ name: name.trim(), amount }))
         }}
       >
-        <div className="space-y-2">
-          <Label htmlFor="na-name">{nameLabel}</Label>
-          <Input
-            id="na-name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            autoComplete="off"
-          />
-        </div>
+        {!hideName && (
+          <div className="space-y-2">
+            <Label htmlFor="na-name">{nameLabel}</Label>
+            <Input
+              id="na-name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              autoComplete="off"
+            />
+          </div>
+        )}
         <div className="space-y-2">
           <Label htmlFor="na-amount">{amountLabel}</Label>
           <AmountInput id="na-amount" value={amount} onValueChange={setAmount} />
@@ -103,7 +108,7 @@ function Form({
               Batal
             </Button>
           )}
-          <Button type="submit" disabled={busy || !name.trim()}>
+          <Button type="submit" disabled={busy || (hideName ? amount <= 0 : !name.trim())}>
             Simpan
           </Button>
         </DialogFooter>

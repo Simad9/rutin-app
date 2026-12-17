@@ -1,6 +1,6 @@
 # PRD: Rutin — Modul 1: Jurnal Pengeluaran
 
-Status: v1.8 (siap review) (12 Des 2026). Bagian bertanda **[asumsi]** belum dikonfirmasi Wijdan.
+Status: v1.9 (siap review) (12 Des 2026). Bagian bertanda **[asumsi]** belum dikonfirmasi Wijdan.
 
 ## 1. Latar Belakang
 Wijdan punya beberapa kebiasaan harian yang saat ini tersebar di banyak alat (Google Docs, Google Sheets, Notion). Setiap hari ada langkah manual yang berulang, sehingga terasa repot. Aplikasi ini menyatukan kebiasaan-kebiasaan itu dan memotong langkah yang tidak perlu.
@@ -76,22 +76,26 @@ Pembagian saat ini:
 - Saldo dan biaya admin memakai 2 angka di belakang koma, sama seperti di spreadsheet (contoh Rp1.250.000,50).
 - Total uang dari semua rekening.
 - **Saldo bank terpisah dari pengeluaran:** saldo diisi manual kapan saja (misal dari m-banking) dan tidak dipotong budget maupun pengeluaran. Saldo tidak di-reset tiap bulan.
-- Kartu "Uang di bank" tampil di Jurnal (HP, tablet, desktop) dan Pembagian: total uang dan sisa uang save.
+- Kartu "Uang di bank" tampil di Jurnal (HP, tablet, desktop) dan Pembagian: total uang, sisa setelah biaya admin, dan sisa untuk tiap permisalan uang psikologi.
 - Budget bulanan (jatah) terpisah dari saldo bank: diisi dari template setiap tanggal 1.
 
-### Dana disimpan (di halaman Rencana)
-- Nominal yang disimpan/dipisah bulan ini diatur sendiri (contoh: simpan 500.000, simpan gabungan 1.000.000), bisa ditambah, diubah, dan dihapus.
-- **Uang save tinggal** = Total uang di bank − semua dana disimpan bulan itu.
-- Tidak ada lagi "Potong uang" (total bank − budget − rencana).
+### Uang psikologi (di halaman Saldo bank)
+- Nominal uang yang ingin tetap tersimpan di bank, bebas berapa dan bebas berapa banyak (contoh: 500.000 dan 1.000.000). Cukup angka, tanpa label. Bisa ditambah, diubah, dan dihapus.
+- Berlaku untuk gabungan semua rekening, tidak per bank.
+- Uang psikologi berlaku terus, tidak terikat bulan dan tidak di-reset tiap bulan (tabel `bank_holds`, kolom `month` hanya mencatat bulan dibuat, kolom `label` dibiarkan kosong).
+- **Setelah admin** = Total uang di bank − biaya admin semua rekening.
+- Tiap nominal adalah **permisalan terpisah** (tidak dijumlah): sisa = Setelah admin − nominal itu. Contoh: 1.788.460,88 − 500.000 = 1.288.460,88 dan 1.788.460,88 − 1.000.000 = 788.460,88.
+- "Dana disimpan" di halaman Rencana dan "Potong uang" dihapus.
 
 ### Overload
 - Overload bukan pos atau kategori sendiri: ia bagian dari Pengeluaran sedang (40%).
 - Seperti di spreadsheet, Pengeluaran sedang menampung 15 baris kategori (urut kemunculan pertama di bulan itu). Kategori ke-16 dan seterusnya dijumlahkan ke baris "Overload" di pos itu.
 - Pemakaian pos 40% tetap menghitung semua kategorinya, termasuk baris Overload. Jadi hanya ada 3 pos: Makan & penting, Pengeluaran sedang, Tidak wajib.
 
-### Rencana Pembayaran
-- Menu daftar rencana pembayaran bulan ini, contoh: bayar kost, kuota, galon, bensin, listrik, makan + jajan, main (top up).
+### Estimasi Pengeluaran Bulanan
+- Halaman (tab "Estimasi", dulu "Rencana Pembayaran") berisi daftar estimasi pengeluaran bulan ini, contoh: bayar kost, kuota, galon, bensin, listrik, makan + jajan, main (top up).
 - Setiap baris punya nama dan nominal.
+- Menampilkan **Budget − total estimasi** dan **Total uang di bank − total estimasi** (total bank sebelum dikurangi uang aman). Hasil minus boleh dan ditandai warna peringatan.
 - Ikut tersalin ke bulan baru lewat template bulanan.
 
 ## 5. Fitur MVP
@@ -101,7 +105,7 @@ Pembagian saat ini:
 - Tanggal dan nama hari terisi otomatis.
 - Bisa membuka dan mengedit hari sebelumnya, termasuk hari yang terlewat (belum pernah ditulis), lewat pemilih tanggal atau daftar jurnal.
 - Daftar jurnal per bulan menampilkan semua tanggal sampai hari ini; hari yang kosong ditandai "Belum ditulis".
-- Bisa pindah ke bulan sebelumnya (daftar jurnal, Pembagian, Rencana) dan lewat menu Arsip bulan.
+- Bisa pindah ke bulan sebelumnya (daftar jurnal, Pembagian, Estimasi) dan lewat menu Arsip bulan.
 
 ### 5.2 Ringkasan Otomatis
 - Sistem membaca jurnal dan membuat ringkasan per kategori, format sama seperti sekarang: `makan 32 - jajan 5 - obat 5`.

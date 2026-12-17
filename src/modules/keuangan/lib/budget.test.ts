@@ -88,11 +88,23 @@ describe('groupChips', () => {
 })
 
 describe('summarizeBank', () => {
-  it('menjumlahkan saldo desimal dan mengurangi dana disimpan', () => {
-    expect(summarizeBank([1_000_000.1, 250_000.2], [500_000, 100_000])).toEqual({
-      totalMoney: 1_250_000.3,
-      holds: 600_000,
-      saved: 650_000.3,
+  it('memotong admin lalu menghitung tiap uang psikologi terpisah (contoh spreadsheet)', () => {
+    const accounts = [
+      { balance: 1_509_285.88, monthly_admin_fee: 10_000 },
+      { balance: 292_175, monthly_admin_fee: 3_000 },
+    ]
+    expect(summarizeBank(accounts, [1_000_000, 500_000])).toEqual({
+      totalMoney: 1_801_460.88,
+      adminFees: 13_000,
+      afterAdmin: 1_788_460.88,
+      reserves: [
+        { amount: 500_000, remaining: 1_288_460.88 },
+        { amount: 1_000_000, remaining: 788_460.88 },
+      ],
     })
+  })
+
+  it('tanpa uang psikologi tidak ada permisalan', () => {
+    expect(summarizeBank([{ balance: 100, monthly_admin_fee: 0 }], []).reserves).toEqual([])
   })
 })
