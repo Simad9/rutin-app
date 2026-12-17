@@ -209,13 +209,15 @@ function recapBlocks(data: MonthData, s: MonthSummary): Block[] {
   const [, last] = monthRange(data.month)
   const [y, m, d] = last.split('-')
 
-  // Saldo bank: nilai saat rekap dibuat (app belum menyimpan riwayat saldo per bulan).
-  // Uang save = total bank - dana disimpan (Rencana bulan itu), sama seperti di app.
+  // Saldo bank dan uang aman: nilai saat rekap dibuat (app belum menyimpan riwayat per bulan).
+  // Setelah uang aman = total bank - uang aman. Estimasi Pengeluaran Bulanan tetap per bulan:
+  // sisa budget = budget - estimasi, sisa bank = total bank - estimasi (minus boleh).
   const banks = data.bankAccounts
   const bankLines = banks.length ? banks.map((b) => `${rp(Number(b.balance))}\t${b.name}`) : ['-']
   const totalBank = cents(banks.reduce((sum, b) => sum + Number(b.balance), 0))
   const fees = banks.filter((b) => Number(b.monthly_admin_fee) > 0)
-  const held = cents(data.bankHolds.reduce((sum, h) => sum + Number(h.amount), 0))
+  const safe = cents(data.bankHolds.reduce((sum, h) => sum + Number(h.amount), 0))
+  const estimate = cents(data.plannedPayments.reduce((sum, p) => sum + Number(p.amount), 0))
   const bankBlocks: Block[] = [para(['= Tabungan di bank :'], true), para(bankLines)]
   if (fees.length) {
     bankBlocks.push(
@@ -227,11 +229,19 @@ function recapBlocks(data: MonthData, s: MonthSummary): Block[] {
   }
   bankBlocks.push(
     para([
-      '=+= Dana disimpan :',
+      '=+= Uang aman :',
       ...(data.bankHolds.length
         ? data.bankHolds.map((h) => `${h.label} → ${rp(Number(h.amount))}`)
         : ['-']),
-      `⇒ Uang save = ${rp(totalBank)} - ${rp(held)} = ${rp(cents(totalBank - held))}`,
+      `⇒ Setelah uang aman = ${rp(totalBank)} - ${rp(safe)} = ${rp(cents(totalBank - safe))}`,
+    ]),
+    para([
+      '=+= Estimasi Pengeluaran Bulanan :',
+      ...(data.plannedPayments.length
+        ? data.plannedPayments.map((p) => `${p.label} = ${rp(Number(p.amount))}`)
+        : ['-']),
+      `⇒ Sisa budget = ${rp(s.budget)} - ${rp(estimate)} = ${rp(cents(s.budget - estimate))}`,
+      `⇒ Sisa bank = ${rp(totalBank)} - ${rp(estimate)} = ${rp(cents(totalBank - estimate))}`,
     ]),
   )
 

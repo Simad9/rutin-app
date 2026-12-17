@@ -100,7 +100,8 @@ export async function loadMonth(
       .select('name, balance, monthly_admin_fee')
       .eq('user_id', userId)
       .eq('deleted', false),
-    db.from('bank_holds').select('label, amount').eq('user_id', userId).eq('month', month).eq('deleted', false),
+    // Uang aman: tidak terikat bulan, semua baris aktif milik user.
+    db.from('bank_holds').select('label, amount').eq('user_id', userId).eq('deleted', false),
     db
       .from('planned_payments')
       .select('name, amount')

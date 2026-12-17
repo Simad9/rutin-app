@@ -1,21 +1,26 @@
 // Deteksi bulan yang datanya berubah, dipakai cron sync-sheet dan notion-monthly-recap.
 import { admin, getLastSeen } from './supabase.ts'
 
-/** Mundur 1 menit saat cek perubahan: baris yang commit-nya telat tidak terlewat. */
+/**
+ * Penanda baru = waktu cek dikurangi 1 menit, bukan server_updated_at terbaru.
+ * Baris yang commit-nya sedikit telat tetap tertangkap di putaran berikutnya, dan
+ * tanpa perubahan baru hasilnya kosong (sebelumnya baris terakhir terdeteksi ulang
+ * setiap 5 menit, sehingga bulan berjalan ditulis ulang terus).
+ */
 const OVERLAP_MS = 60_000
 
 /**
  * Bulan yang datanya berubah sejak terakhir diproses (berdasarkan server_updated_at).
- * Bulan setelah bulan berjalan dilewati. `newest` = penanda baru (null kalau tidak ada
- * perubahan), disimpan pemanggil setelah semua bulan berhasil ditulis.
+ * Bulan setelah bulan berjalan dilewati. `newest` = penanda baru, disimpan pemanggil
+ * setelah semua bulan berhasil ditulis.
  */
 export async function dirtyMonths(
   userId: string,
   job: string,
   current: string,
 ): Promise<{ months: string[]; newest: string | null }> {
-  const last = await getLastSeen(userId, job)
-  const since = new Date(Date.parse(last) - OVERLAP_MS).toISOString()
+  const since = await getLastSeen(userId, job)
+  const checkpoint = new Date(Date.now() - OVERLAP_MS).toISOString()
   const changed = <T>(table: string, cols: string) =>
     admin
       .from(table)
@@ -31,14 +36,16 @@ export async function dirtyMonths(
     changed<{ date: string }>('journal_entries', 'date'),
     changed<{ entry_id: string }>('expense_items', 'entry_id'),
     changed<{ month: string }>('budget_months', 'month'),
-    changed<{ month: string }>('bank_holds', 'month'),
+    changed<{ id: string }>('bank_holds', 'id'),
     changed<{ month: string }>('planned_payments', 'month'),
     changed<{ id: string }>('categories', 'id'),
   ])
 
   const months = new Set<string>()
   for (const e of entries) months.add(e.date.slice(0, 7))
-  for (const r of [...budgets, ...holds, ...payments]) months.add(r.month)
+  for (const r of [...budgets, ...payments]) months.add(r.month)
+  // Uang aman tidak terikat bulan: cukup tulis ulang bulan berjalan.
+  if (holds.length > 0) months.add(current)
   // Kategori berubah (nama/pos): cukup tulis ulang bulan berjalan.
   if (categories.length > 0) months.add(current)
   const entryIds = [...new Set(items.map((i) => i.entry_id))]
@@ -51,11 +58,8 @@ export async function dirtyMonths(
     for (const e of data ?? []) months.add((e.date as string).slice(0, 7))
   }
 
-  const all = [entries, items, budgets, holds, payments, categories].flat()
-  const newest = all.reduce((max, r) => (r.server_updated_at > max ? r.server_updated_at : max), last)
   return {
     months: [...months].filter((m) => m <= current).sort(),
-    // Hanya maju kalau benar-benar ada baris yang lebih baru dari penanda lama.
-    newest: newest > last ? newest : null,
+    newest: checkpoint > since ? checkpoint : null,
   }
 }

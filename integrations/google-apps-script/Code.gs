@@ -21,7 +21,7 @@
  *
  * Tata letak tab "Data App" (dan "Arsip YYYY-MM"). Sel TETAP, aman dirujuk rumus:
  *   A1:E1  tanggal | kategori | pos | nominal | teks_asli   (baris item mulai A2)
- *   G1:H1  ringkasan | nilai                                (G2:H19, urutan di bawah)
+ *   G1:H1  ringkasan | nilai                                (G2:H25, urutan di bawah)
  *   J1:K1  hari | makan                                     (J2:K32 = tanggal 1-31)
  *
  *   H2 bulan           H8  terpakai_50     H14 terpakai_10
@@ -31,6 +31,11 @@
  *   H6 persen_10       H12 sisa_40         H18 sisa
  *   H7 alokasi_50      H13 alokasi_10      H19 diperbarui
  *
+ *   Baris tambahan (v1.9), di bawah H19:
+ *   H20 estimasi_pengeluaran          H23 uang_aman
+ *   H21 sisa_budget_setelah_estimasi  H24 setelah_uang_aman
+ *   H22 total_bank                    H25 sisa_bank_setelah_estimasi
+ *
  *   Item bertanda Overload ikut pos 40 (kolom pos = "40").
  *
  * Contoh rumus di sheet Tabungan:
@@ -38,6 +43,15 @@
  *   sisa pos 40%          : ='Data App'!H12
  *   makan tanggal 5       : ='Data App'!K6
  */
+
+/**
+ * Jalankan SEKALI dari editor (pilih "setupAuth" lalu Run) untuk memberi izin
+ * Sheets + Drive. Tanpa ini, backup gagal: "You do not have permission to call DriveApp".
+ */
+function setupAuth() {
+  SpreadsheetApp.getActiveSpreadsheet().getName();
+  Logger.log('Folder backup: ' + backupFolder_().getName());
+}
 
 function doPost(e) {
   try {

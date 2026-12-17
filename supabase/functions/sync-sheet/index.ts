@@ -89,6 +89,11 @@ async function writeMonth(userId: string, month: string, current: string) {
     })
     .sort((a, b) => String(a[0]).localeCompare(String(b[0])))
 
+  const cents = (n: number) => Math.round(n * 100) / 100
+  const estimate = data.plannedPayments.reduce((sum, p) => sum + Number(p.amount), 0)
+  const totalBank = cents(data.bankAccounts.reduce((sum, b) => sum + Number(b.balance), 0))
+  const safe = cents(data.bankHolds.reduce((sum, h) => sum + Number(h.amount), 0))
+
   // Urutan baris ringkasan TETAP (rumus di sheet Tabungan merujuk ke sel ini).
   // Kalau menambah baris, tambahkan di bawah, jangan menyisipkan di tengah.
   const summary: [string, string | number][] = [
@@ -110,6 +115,13 @@ async function writeMonth(userId: string, month: string, current: string) {
     ['total_terpakai', s.used],
     ['sisa', s.rest],
     ['diperbarui', new Date().toISOString()],
+    // Baris tambahan (v1.9). Selalu tambah di bawah supaya sel lama tidak bergeser.
+    ['estimasi_pengeluaran', estimate],
+    ['sisa_budget_setelah_estimasi', s.budget - estimate],
+    ['total_bank', totalBank],
+    ['uang_aman', safe],
+    ['setelah_uang_aman', cents(totalBank - safe)],
+    ['sisa_bank_setelah_estimasi', cents(totalBank - estimate)],
   ]
 
   const sheet = month === current ? 'Data App' : `Arsip ${month}`
