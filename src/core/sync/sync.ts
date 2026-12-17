@@ -32,13 +32,21 @@ export function whenInitialSync(): Promise<void> {
   return initialSync ?? Promise.resolve()
 }
 
+/**
+ * Sesi untuk sinkron. Null = belum login: app tetap jalan offline, data hanya di perangkat.
+ * Akun tamu (anonim) lama masih boleh mengirim sisa perubahannya sebelum login.
+ */
 async function ensureSession(): Promise<string | null> {
   if (!supabase) return null
   const { data } = await supabase.auth.getSession()
-  if (data.session) return data.session.user.id
-  const { data: signIn, error } = await supabase.auth.signInAnonymously()
-  if (error) throw error
-  return signIn.user?.id ?? null
+  const user = data.session?.user
+  if (!user) return null
+  if (!user.is_anonymous) {
+    // Data lokal belum milik akun ini: auth.ts sedang menggantinya, jangan kirim apa pun.
+    const owner = (await db.meta.get('accountUserId'))?.value
+    if (owner !== user.id) return null
+  }
+  return user.id
 }
 
 async function push(userId: string) {
@@ -101,7 +109,10 @@ export function syncNow(): Promise<void> {
     set({ status: 'syncing', error: null })
     try {
       const userId = await ensureSession()
-      if (!userId) throw new Error('Sesi Supabase tidak tersedia')
+      if (!userId) {
+        set({ status: 'local' })
+        return
+      }
       await push(userId)
       await pull()
       set({ status: 'synced', lastSyncedAt: new Date().toISOString() })

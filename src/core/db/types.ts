@@ -5,7 +5,7 @@
 export interface SyncedRow {
   /** UUID dibuat di perangkat (crypto.randomUUID). */
   id: string
-  /** Diisi saat sinkron dari sesi anonim Supabase. Null selama belum pernah sinkron. */
+  /** Diisi saat sinkron dari akun yang login. Null selama belum pernah sinkron. */
   user_id: string | null
   /** ISO string. Konflik: updated_at terbaru menang. */
   updated_at: string
