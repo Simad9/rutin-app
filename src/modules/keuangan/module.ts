@@ -47,9 +47,10 @@ export default defineModule({
     {
       path: 'impor',
       label: 'Impor data lama',
-      description: 'Dari Google Docs dan Kalkulator Tabungan',
+      description: 'Dari Docs & Kalkulator Tabungan',
       icon: FileInput,
       lazy: async () => ({ Component: (await import('./pages/ImporPage')).default }),
+      section: 'data',
     },
   ],
   onStart: startKeuangan,

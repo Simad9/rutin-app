@@ -14,6 +14,11 @@ export interface ModuleMoreItem {
   description: string
   icon: LucideIcon
   lazy: NonNullable<RouteObject['lazy']>
+  /**
+   * Letak di menu Lainnya. Default: grup milik modul. `data` = digabung ke grup
+   * "Data & pengaturan" (untuk menu yang jarang dibuka, misal impor sekali jalan).
+   */
+  section?: 'data'
 }
 
 /**
