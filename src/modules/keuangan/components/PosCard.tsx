@@ -5,10 +5,24 @@ import { formatRupiah } from '@/core/lib/format'
 import { cn } from '@/core/lib/utils'
 import { POS_META, type PosSummary } from '../lib/budget'
 
-export function PosCard({ data, to }: { data: PosSummary; to?: string }) {
+export function PosCard({
+  data,
+  to,
+  className,
+}: {
+  data: PosSummary
+  to?: string
+  className?: string
+}) {
   const meta = POS_META[data.pos]
   const body = (
-    <Card className={cn('space-y-3 p-4 transition-colors', to && 'hover:bg-muted/40')}>
+    <Card
+      className={cn(
+        'flex flex-col gap-3 p-4 transition-colors',
+        to && 'hover:bg-muted/40',
+        className,
+      )}
+    >
       <div className="flex items-start justify-between gap-2">
         <h3 className="text-lg font-medium">{meta.label}</h3>
         <span className="tabular shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs">
@@ -25,7 +39,7 @@ export function PosCard({ data, to }: { data: PosSummary; to?: string }) {
     </Card>
   )
   return to ? (
-    <Link to={to} className="block rounded-md">
+    <Link to={to} className={cn('block rounded-md', className)}>
       {body}
     </Link>
   ) : (

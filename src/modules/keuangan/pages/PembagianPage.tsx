@@ -5,6 +5,7 @@ import { SectionTitle } from '@/components/molecules/SectionTitle'
 import { ModulePageLayout } from '@/components/templates/ModulePageLayout'
 import { Button } from '@/components/ui/button'
 import { Card, IconBox } from '@/components/ui/card'
+import { Progress } from '@/components/ui/progress'
 import { formatRupiah, todayKey } from '@/core/lib/format'
 import { cn } from '@/core/lib/utils'
 import { AturPembagianDialog } from '../components/AturPembagianDialog'
@@ -14,6 +15,7 @@ import { MealGrid } from '../components/MealGrid'
 import { PosCard } from '../components/PosCard'
 import { POS_ORDER } from '../lib/budget'
 import { MonthSwitcher } from '../components/MonthSwitcher'
+import { monthName } from '../lib/dates'
 import { useBankSummary, useMonthSummary, useSelectedMonth } from '../lib/hooks'
 
 export default function PembagianPage() {
@@ -43,23 +45,30 @@ export default function PembagianPage() {
     >
       {summary && (
         <div className="grid gap-4 md:grid-cols-2">
-          <Card className="grid grid-cols-3 gap-2 p-4">
-            {[
-              ['Budget', formatRupiah(summary.budget), ''],
-              ['Terpakai', formatRupiah(summary.used), ''],
-              [
-                'Sisa',
-                formatRupiah(summary.rest),
-                summary.rest < 0 ? 'text-destructive' : 'text-primary',
-              ],
-            ].map(([label, value, tone]) => (
-              <div key={label} className="min-w-0">
-                <p className="text-xs text-muted-foreground">{label}</p>
-                <p className={cn('tabular truncate text-sm font-semibold', tone)}>{value}</p>
-              </div>
-            ))}
+          <Card className="flex h-full flex-col gap-3 p-4">
+            <p className="text-sm text-muted-foreground">Sisa budget {monthName(month)}</p>
+            <p
+              className={cn(
+                'tabular text-3xl font-semibold',
+                summary.rest < 0 && 'text-destructive',
+              )}
+            >
+              {formatRupiah(summary.rest)}
+            </p>
+            <Progress value={summary.used} max={summary.budget} label="Budget terpakai" />
+            <dl className="tabular mt-auto grid grid-cols-2 gap-2 border-t pt-3 text-sm">
+              {[
+                ['Budget', formatRupiah(summary.budget)],
+                ['Terpakai', formatRupiah(summary.used)],
+              ].map(([label, value]) => (
+                <div key={label} className="min-w-0">
+                  <dt className="text-xs text-muted-foreground">{label}</dt>
+                  <dd className="truncate font-semibold">{value}</dd>
+                </div>
+              ))}
+            </dl>
           </Card>
-          {bank && <BankCard data={bank} />}
+          {bank && <BankCard data={bank} className="h-full" />}
         </div>
       )}
 
@@ -88,31 +97,32 @@ export default function PembagianPage() {
             {POS_ORDER.map((p) => (
               <PosCard
                 key={p}
+                className="h-full"
                 data={summary.pos[p]}
                 to={`/keuangan/pembagian/${p.toLowerCase()}?bulan=${month}`}
               />
             ))}
-          <button
-            type="button"
-            className="block w-full rounded-md text-left"
-            onClick={() => setShowExcluded(true)}
-          >
-            <Card className="flex items-center gap-3 p-4 hover:bg-muted/40">
-              <IconBox>
-                <Archive />
-              </IconBox>
-              <div className="min-w-0 flex-1">
-                <p>Tidak dihitung</p>
-                <p className="text-sm text-muted-foreground">
-                  Demi kewarasan, tidak masuk bulanan · {summary.excludedItems.length} item
-                </p>
-              </div>
-              <span className="tabular text-sm font-medium">
-                {formatRupiah(summary.excluded)}
-              </span>
-              <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
-            </Card>
-          </button>
+            <button
+              type="button"
+              className="block h-full w-full rounded-md text-left"
+              onClick={() => setShowExcluded(true)}
+            >
+              <Card className="flex h-full items-center gap-3 p-4 hover:bg-muted/40">
+                <IconBox>
+                  <Archive />
+                </IconBox>
+                <div className="min-w-0 flex-1">
+                  <p>Tidak dihitung</p>
+                  <p className="text-sm text-muted-foreground">
+                    Demi kewarasan, tidak masuk bulanan · {summary.excludedItems.length} item
+                  </p>
+                </div>
+                <span className="tabular text-sm font-medium">
+                  {formatRupiah(summary.excluded)}
+                </span>
+                <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
+              </Card>
+            </button>
           </div>
         </section>
       )}
