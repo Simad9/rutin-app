@@ -1,6 +1,6 @@
-import { saveRow, softDelete } from '@/core/db'
+import { saveRow, seedRow, softDelete, stableId } from '@/core/db'
 import { monthKey } from '@/core/lib/format'
-import { whenInitialSync } from '@/core/sync/sync'
+import { accountSwitchPending, whenInitialSync } from '@/core/sync/sync'
 import {
   bankAccounts,
   bankHolds,
@@ -35,7 +35,9 @@ export function ensureMonth(month: string): Promise<BudgetMonth> {
 async function createMonthIfMissing(month: string): Promise<BudgetMonth> {
   // Tarik data server dulu: bulan ini mungkin sudah dibuat di sesi sebelumnya.
   await whenInitialSync()
-  const existing = await budgetMonths().where('month').equals(month).first()
+  if (await accountSwitchPending()) throw new Error('Sedang ganti akun, bulan belum dibuat.')
+  const sameMonth = await budgetMonths().where('month').equals(month).toArray()
+  const existing = sameMonth.find((m) => !m.deleted) ?? sameMonth[0]
   if (existing) return existing
   const previous = (
     await budgetMonths().where('month').below(month).reverse().sortBy('month')
@@ -49,11 +51,21 @@ async function createMonthIfMissing(month: string): Promise<BudgetMonth> {
         overload_pct: previous.overload_pct,
       }
     : DEFAULT_BUDGET
-  const created = await saveRow<BudgetMonth>('budget_months', { month, ...template })
+  // Id tetap per bulan: perangkat lain yang membuat bulan yang sama menyatu, tidak dobel.
+  const created = await seedRow<BudgetMonth>('budget_months', {
+    id: await stableId('budget_months', month),
+    month,
+    ...template,
+  })
   if (previous) {
     const payments = await plannedPayments().where('month').equals(previous.month).toArray()
     for (const p of payments.filter((p) => !p.deleted)) {
-      await saveRow<PlannedPayment>('planned_payments', { month, name: p.name, amount: p.amount })
+      await seedRow<PlannedPayment>('planned_payments', {
+        id: await stableId('planned_payments', `${month}:${p.name}`),
+        month,
+        name: p.name,
+        amount: p.amount,
+      })
     }
   }
   return created
@@ -61,8 +73,10 @@ async function createMonthIfMissing(month: string): Promise<BudgetMonth> {
 
 export async function seedCategories(): Promise<void> {
   if ((await categories().count()) > 0) return
+  if (await accountSwitchPending()) return
   for (const c of SEED_CATEGORIES) {
-    await saveRow<Category>('categories', {
+    await seedRow<Category>('categories', {
+      id: await stableId('categories', c.name),
       name: c.name,
       pos: c.pos,
       is_daily_meal: c.is_daily_meal ?? false,
@@ -81,9 +95,16 @@ function keywordMap(list: Category[]): KeywordMap {
 }
 
 async function entryFor(date: string): Promise<JournalEntry> {
-  const existing = await journalEntries().where('date').equals(date).first()
+  const sameDate = await journalEntries().where('date').equals(date).toArray()
+  const existing = sameDate.find((e) => !e.deleted) ?? sameDate[0]
   if (existing) return existing
-  return saveRow<JournalEntry>('journal_entries', { date, text: '', confirmed_at: null })
+  // Id tetap per tanggal: jurnal hari yang sama dari HP dan laptop jadi satu baris.
+  return seedRow<JournalEntry>('journal_entries', {
+    id: await stableId('journal_entries', date),
+    date,
+    text: '',
+    confirmed_at: null,
+  })
 }
 
 let journalQueue: Promise<void> = Promise.resolve()

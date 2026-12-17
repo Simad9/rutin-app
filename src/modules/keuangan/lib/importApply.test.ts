@@ -15,7 +15,10 @@ import { seedCategories } from './actions'
 import { applyDocsImport, applyTabunganImport, planDocsImport } from './importApply'
 import type { ImportedDay, TabunganImport } from './importer'
 
-vi.mock('@/core/sync/sync', () => ({ whenInitialSync: () => Promise.resolve() }))
+vi.mock('@/core/sync/sync', () => ({
+  whenInitialSync: () => Promise.resolve(),
+  accountSwitchPending: () => Promise.resolve(false),
+}))
 
 // Data palsu saja.
 const DAYS: ImportedDay[] = [

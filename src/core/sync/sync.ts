@@ -13,7 +13,10 @@ import type { Database } from './database.types'
 import { useSyncStatus } from './status'
 import { supabase } from './supabase'
 
-const SYNC_INTERVAL_MS = 5 * 60 * 1000
+const SYNC_INTERVAL_MS = 60 * 1000
+/** Jeda setelah perubahan lokal terakhir sebelum dikirim (ketikan beruntun digabung). */
+const PUSH_DEBOUNCE_MS = 3000
+let pushTimer: number | undefined
 
 /** Mesin sinkron generik: nama tabel datang dari module.ts, jadi di-cast ke nama tabel Supabase. */
 type RemoteTable = keyof Database['public']['Tables']
@@ -47,6 +50,26 @@ async function ensureSession(): Promise<string | null> {
     if (owner !== user.id) return null
   }
   return user.id
+}
+
+/**
+ * true kalau sudah login tapi data lokal masih milik akun lain/tamu: auth.ts sedang
+ * mengganti data dan akan memuat ulang halaman. Jangan buat data bawaan dulu,
+ * nanti ikut terkirim sebagai baris dobel.
+ */
+export async function accountSwitchPending(): Promise<boolean> {
+  if (!supabase) return false
+  const { data } = await supabase.auth.getSession()
+  const user = data.session?.user
+  if (!user || user.is_anonymous) return false
+  const owner = (await db.meta.get('accountUserId'))?.value
+  return owner !== user.id
+}
+
+/** Kirim perubahan lokal beberapa detik setelah disimpan, tanpa menunggu interval. */
+function schedulePush() {
+  window.clearTimeout(pushTimer)
+  pushTimer = window.setTimeout(() => void syncNow(), PUSH_DEBOUNCE_MS)
 }
 
 async function push(userId: string) {
@@ -126,8 +149,11 @@ export function syncNow(): Promise<void> {
   return running
 }
 
-/** Pemicu: buka app, event online, kembali fokus, interval 5 menit. */
+/** Pemicu: buka app, perubahan lokal, event online, kembali fokus, interval 1 menit. */
 export function startSyncLoop() {
+  db.outbox.hook('creating', () => {
+    schedulePush()
+  })
   initialSync = Promise.race([
     syncNow(),
     new Promise<void>((resolve) => window.setTimeout(resolve, INITIAL_SYNC_TIMEOUT_MS)),
@@ -136,7 +162,9 @@ export function startSyncLoop() {
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') void syncNow()
   })
-  window.setInterval(() => void syncNow(), SYNC_INTERVAL_MS)
+  window.setInterval(() => {
+    if (document.visibilityState === 'visible') void syncNow()
+  }, SYNC_INTERVAL_MS)
 }
 
 /**

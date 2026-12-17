@@ -105,7 +105,9 @@ export async function planDocsImport(days: ImportedDay[]): Promise<DocsPlan> {
  * jadi tidak muncul lagi saat jurnal diedit).
  */
 async function alignToSummary(date: string, summary: SummaryItem[]): Promise<void> {
-  const entry = await journalEntries().where('date').equals(date).first()
+  const entry = (await journalEntries().where('date').equals(date).toArray()).find(
+    (e) => !e.deleted,
+  )
   if (!entry) return
   const idByName = new Map((await activeCategories()).map((c) => [norm(c.name), c.id]))
   const items = (await expenseItems().where('entry_id').equals(entry.id).toArray()).filter(
